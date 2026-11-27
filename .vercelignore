@@ -1,0 +1,11 @@
+# Vercel Deployment Ignore
+.git/
+.agents/
+skills/
+docs/
+AGENTS.md
+WORKLOG.md
+scripts/
+node_modules/
+.next/
+*.log

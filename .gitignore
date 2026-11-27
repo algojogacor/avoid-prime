@@ -35,3 +35,6 @@ WORKLOG.md
 
 # Internal asset audit, quarantined previews, and QA artifacts
 docs/
+
+.vercel
+.env*
