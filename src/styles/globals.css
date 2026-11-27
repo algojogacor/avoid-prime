@@ -1,0 +1,182 @@
+@import "./tokens.css";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    scrollbar-color: var(--border-strong) var(--bg-canvas);
+    scrollbar-width: thin;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent-primary);
+    color: var(--ink-on-accent);
+  }
+
+  input,
+  select,
+  button,
+  textarea {
+    caret-color: var(--accent-primary);
+  }
+
+  a {
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+  }
+
+  section[id],
+  [id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  :focus {
+    scroll-margin-top: 5.5rem;
+    scroll-margin-bottom: 3rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+    transition: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border: 2px solid var(--bg-canvas);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--border-strong);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: -6rem;
+  left: 1rem;
+  z-index: 500;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.625rem 1rem;
+  background-color: var(--accent-primary);
+  color: var(--ink-on-accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 0.75rem;
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
+/* 45-degree peak chamfer matching AVOID Prime crest facets */
+.chamfer-peak {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--chamfer-sm)) 0,
+    100% var(--chamfer-sm),
+    100% 100%,
+    var(--chamfer-sm) 100%,
+    0 calc(100% - var(--chamfer-sm))
+  );
+}
+
+/* Directional obsidian scrim over bg-lobby.webp guaranteeing <= #1B1F27 worst-spot behind hero copy */
+.hero-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(13, 15, 18, 0.76) 0%,
+    rgba(13, 15, 18, 0.92) 42%,
+    var(--bg-canvas) 100%
+  );
+}
+
+@media (min-width: 64rem) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        var(--bg-canvas) 0%,
+        rgba(13, 15, 18, 0.94) 48%,
+        rgba(13, 15, 18, 0.64) 76%,
+        rgba(13, 15, 18, 0.8) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(13, 15, 18, 0.55) 0%,
+        rgba(13, 15, 18, 0.16) 45%,
+        var(--bg-canvas) 100%
+      );
+  }
+}
+
+/* Single static radial spotlight permitted behind the hero crest */
+.hero-crest-spotlight {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(245, 166, 35, 0.09) 0%,
+    transparent 65%
+  );
+}
+
+/* Hero staggered reveal (never applied to the LCP backdrop image) */
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-stagger {
+  animation: hero-enter var(--dur-long) var(--ease-out) both;
+  animation-delay: calc(var(--stagger, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

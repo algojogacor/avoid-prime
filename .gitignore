@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js build output
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment & local logs
+.env
+.env*.local
+npm-debug.log*
+*.tsbuildinfo
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+
+# Local Vercel linkage
+.vercel/
+
+# Local agent tooling & skills
+.agents/
+skills/
+AGENTS.md
+WORKLOG.md
+
+# Internal asset audit, quarantined previews, and QA artifacts
+docs/

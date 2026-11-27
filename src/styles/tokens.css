@@ -1,0 +1,97 @@
+/* Hallmark · genre: editorial-sport · macrostructure: Split Studio + Archival Ledger · tone: authoritative-athletic · anchor hue: 75deg amber-gold */
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+
+  /* 1. Background & Surface Hierarchy (Warm Mineral Obsidian: Zero #000000) */
+  --bg-canvas: #0D0F12;
+  --bg-elevated: #13161B;
+  --surface-card: #181C23;
+  --surface-subtle: #202630;
+  --surface-scrim: #0D0F12;
+
+  /* 2. Ink / Typography Hierarchy (Chiseled Bone & Limestone: Zero #FFFFFF) */
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #C2BEB6;
+  --ink-muted: #A39E95;
+  --ink-on-accent: #110E08;
+
+  /* 3. Signature Brand Accent (1 Deliberate Accent from AVOID Prime Crest: Cap <= 5% Viewport) */
+  --accent-primary: #F5A623;
+  --accent-primary-hover: #FFB838;
+  --accent-muted: #2A2113;
+  --accent-ink: #F7B94B;
+
+  /* 4. Functional Competitive Status Semantics (Broadcast Register: Always Paired with "W"/"L" Text) */
+  --status-win: #34D399;
+  --status-win-bg: #112820;
+  --status-loss: #F58478;
+  --status-loss-bg: #2B1616;
+  --status-silver: #CBD5E1;
+
+  /* 5. Structural Borders & Keyboard Focus (WCAG 1.4.11 >= 3:1 Enforced on Interactive Controls) */
+  --border-subtle: #2A303B;
+  --border-strong: #737B8A;
+  --border-accent: #C48418;
+  --focus-ring: #F7B94B;
+  --border-focus: var(--focus-ring);
+
+  /* 6. Radii, Layout & Z-Index Scale */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --chamfer-sm: 10px;
+
+  --header-height-mobile: 3.5rem;
+  --header-height-desktop: 4rem;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-drawer: 300;
+  --z-modal: 400;
+
+  /* 7. Motion Easings & Durations */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+@theme inline {
+  --color-bg-canvas: var(--bg-canvas);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-scrim: var(--surface-scrim);
+
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-accent: var(--ink-on-accent);
+
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-hover: var(--accent-primary-hover);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-status-win: var(--status-win);
+  --color-status-win-bg: var(--status-win-bg);
+  --color-status-loss: var(--status-loss);
+  --color-status-loss-bg: var(--status-loss-bg);
+  --color-status-silver: var(--status-silver);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-accent: var(--border-accent);
+  --color-focus-ring: var(--focus-ring);
+
+  --font-display: var(--font-chakra-petch), "Arial Narrow", sans-serif;
+  --font-heading: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-barlow), "Segoe UI", "Yu Gothic UI", "PingFang SC", "Noto Sans CJK JP", system-ui, sans-serif;
+  --font-mono: var(--font-barlow-condensed), "Segoe UI", system-ui, sans-serif;
+}

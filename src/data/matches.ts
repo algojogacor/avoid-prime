@@ -1,0 +1,77 @@
+import type { MatchRecord } from '@/types/records';
+
+// Exact 9 documented opponents (12 results: 10W-2L) in archive order.
+export const MATCH_RECORDS: readonly MatchRecord[] = [
+  {
+    id: 'cyber-strike',
+    opponent: 'CYBER STRIKE',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'agility-starlight',
+    opponent: 'AGILITY STARLIGHT',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'monsterverse',
+    opponent: 'MONSTERVERSE',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'apostles-d',
+    opponent: 'APOSTLES D',
+    results: ['W', 'L'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'avoid-impact',
+    opponent: 'AVOID IMPACT',
+    results: ['L', 'W', 'W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'hokage',
+    opponent: 'HOKAGE',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'team-zodiac',
+    opponent: 'TEAM ZODIAC',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: 'redstar-prodigy',
+    opponent: 'REDSTAR PRODIGY',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+  {
+    id: '7sins-bluelock-c',
+    opponent: '7Sins•Bluelock C',
+    results: ['W'],
+    dates: null,
+    scores: null,
+    notes: null,
+  },
+] as const;
