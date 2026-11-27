@@ -6,6 +6,9 @@ import { ORGANIZATION } from '@/data/organization';
 import { getSiteUrl } from '@/lib/site-url';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
+import { ExperienceProvider } from '@/components/experience/ExperienceProvider';
+
+const EXPERIENCE_INIT_SCRIPT = `(function(){try{var p=new URLSearchParams(window.location.search).get('mode');var m=(p==='standard'||p==='full')?p:window.localStorage.getItem('avoid_prime_experience_mode');document.documentElement.dataset.experience=(m==='standard'||m==='full')?m:'selecting';}catch(e){document.documentElement.dataset.experience='selecting';}})();`;
 
 const chakraPetch = Chakra_Petch({
   subsets: ['latin'],
@@ -87,17 +90,25 @@ export default function RootLayout({
   return (
     <html
       lang="id"
+      suppressHydrationWarning
       className={`${chakraPetch.variable} ${barlowCondensed.variable} ${barlow.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: EXPERIENCE_INIT_SCRIPT }}
+        />
+      </head>
       <body className="min-h-dvh bg-bg-canvas text-ink-primary antialiased">
-        <a href="#main-content" className="skip-link">
-          Lewati ke konten utama
-        </a>
-        <SiteHeader organization={ORGANIZATION} navItems={NAV_ITEMS} />
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
-        <SiteFooter organization={ORGANIZATION} navItems={NAV_ITEMS} />
+        <ExperienceProvider>
+          <a href="#main-content" className="skip-link">
+            Lewati ke konten utama
+          </a>
+          <SiteHeader organization={ORGANIZATION} navItems={NAV_ITEMS} />
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+          <SiteFooter organization={ORGANIZATION} navItems={NAV_ITEMS} />
+        </ExperienceProvider>
       </body>
     </html>
   );

@@ -8,18 +8,21 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "prepare-assets": "python scripts/prepare-assets.py"
+    "prepare-assets": "python scripts/prepare-assets.py",
+    "prepare-3d-assets": "python scripts/prepare-3d-assets.py"
   },
   "dependencies": {
     "next": "^15.3.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "three": "^0.175.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.175.0",
     "eslint": "^9.25.0",
     "eslint-config-next": "^15.3.0",
     "tailwindcss": "^4.1.0",

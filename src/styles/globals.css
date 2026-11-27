@@ -166,6 +166,12 @@
   animation-delay: calc(var(--stagger, 0) * 60ms);
 }
 
+/* Zero-flash pre-hydration gating for First-Entry Selector & Full Experience 3D */
+html[data-experience='selecting'] [data-standard-shell='true'],
+html[data-experience='full'] [data-standard-shell='true'] {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;

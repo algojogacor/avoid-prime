@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { NavItem } from '@/types/organization';
+import { ModeSwitchButton } from '@/components/experience/ModeSwitchButton';
 
 export interface MobileNavDrawerProps {
   readonly items: readonly NavItem[];
@@ -134,7 +135,11 @@ export function MobileNavDrawer({
               </nav>
 
               <div className="mt-auto border-t border-border-subtle pt-4">
-                <p className="font-sans text-sm text-ink-muted">
+                <ModeSwitchButton
+                  variant="drawer"
+                  onBeforeSwitch={() => setIsOpen(false)}
+                />
+                <p className="mt-4 font-sans text-sm text-ink-muted">
                   Divisi Avoid City · Flash Peak
                 </p>
               </div>

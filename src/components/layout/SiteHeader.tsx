@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { NavItem, OrganizationProfile } from '@/types/organization';
 import { Container } from '@/components/ui/Container';
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
+import { ModeSwitchButton } from '@/components/experience/ModeSwitchButton';
 
 export interface SiteHeaderProps {
   readonly organization: OrganizationProfile;
@@ -38,22 +39,25 @@ export function SiteHeader({
           </span>
         </a>
 
-        <nav
-          aria-label="Navigasi utama"
-          className="hidden items-center gap-1 md:flex lg:gap-2"
-        >
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              className="inline-flex min-h-[44px] items-center border-b-2 border-transparent px-3 font-heading text-base font-semibold tracking-[0.03em] text-ink-secondary whitespace-nowrap no-underline transition-[color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-accent-primary hover:text-ink-primary active:translate-y-px"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <div className="flex items-center gap-2 lg:gap-3">
+          <nav
+            aria-label="Navigasi utama"
+            className="hidden items-center gap-1 md:flex lg:gap-2"
+          >
+            {navItems.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                className="inline-flex min-h-[44px] items-center border-b-2 border-transparent px-3 font-heading text-base font-semibold tracking-[0.03em] text-ink-secondary whitespace-nowrap no-underline transition-[color,border-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-accent-primary hover:text-ink-primary active:translate-y-px"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-        <MobileNavDrawer items={navItems} />
+          <ModeSwitchButton variant="header" />
+          <MobileNavDrawer items={navItems} />
+        </div>
       </Container>
     </header>
   );
