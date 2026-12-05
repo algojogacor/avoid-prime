@@ -209,8 +209,6 @@ export const DIVISION_3D_LINEUPS: Readonly<
     { key: 'ford', position: [-1.75, 0, 0.35], rotationY: 0.14 },
     { key: 'andrew', position: [1.75, 0, 0.35], rotationY: -0.14 },
     { key: 'kelly', position: [-3.25, 0, 1.35], rotationY: 0.22 },
-    { key: 'tatsuya', position: [3.25, 0, 1.35], rotationY: -0.22 },
-    { key: 'steffie', position: [-4.45, 0, -0.65], rotationY: 0.3 },
     { key: 'maxim', position: [-0.92, 0, -2.15], rotationY: 0.06 },
   ],
   nova: [
