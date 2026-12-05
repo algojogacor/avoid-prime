@@ -113,7 +113,7 @@ export const PRIME_PLAYERS: readonly Player[] = [
     divisionId: 'prime',
     displayName: 'Kawian (POSEIDON)',
     ign: 'POSEIDON🔱',
-    squadTier: 'substitute',
+    squadTier: 'main',
     roles: ['GK'],
     leadershipRole: null,
     characterKey: 'maxim',
