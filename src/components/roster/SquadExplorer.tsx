@@ -501,9 +501,11 @@ export function SquadExplorer({
                   <div
                     className={cn(
                       'mt-5 grid grid-cols-1 gap-5',
-                      coreStarters.length === 4
-                        ? 'md:grid-cols-2 lg:grid-cols-4'
-                        : 'md:grid-cols-3'
+                      coreStarters.length === 2
+                        ? 'md:grid-cols-2'
+                        : coreStarters.length === 4
+                          ? 'md:grid-cols-2 lg:grid-cols-4'
+                          : 'md:grid-cols-3'
                     )}
                   >
                     {coreStarters.map((player) => (

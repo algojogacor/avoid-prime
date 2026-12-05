@@ -65,8 +65,8 @@ export function DivisionsHub({
   const rosterHeadings =
     activeId === 'prime'
       ? {
-          main: 'Skuad Inti · Lima Utama',
-          sub: 'Rotasi Aktif · 9 Pemain Prime',
+          main: 'Skuad Inti',
+          sub: 'Cadangan & Rotasi Aktif',
         }
       : activeId === 'impact'
         ? {

@@ -21,7 +21,7 @@ export const DIVISIONS = [
     establishedDisplay: '28 September 2026',
     crestSrc: '/assets/brand/avoid-prime-logo.webp',
     rosterNote:
-      'Seluruh 9 pemain merupakan roster aktif terbaru AVOID Prime dengan pemetaan karakter Flash Peak utama.',
+      'Seluruh 9 pemain merupakan roster aktif AVOID Prime beserta pemetaan karakter Flash Peak yang terkonfirmasi.',
     archiveNote:
       'Mencakup 15 lawan terdokumentasi di arsip AVOID Prime (termasuk final Infinity League S2 vs Luminous).',
   },
@@ -44,7 +44,7 @@ export const DIVISIONS = [
     establishedDisplay: null,
     crestSrc: '/assets/brand/avoid-city-logo.webp',
     rosterNote:
-      'Ikon karakter Flash Peak pada kartu AVOID Impact merupakan perwakilan role posisi karena karakter spesifik per pemain bersifat fleksibel.',
+      'Seluruh karakter Flash Peak pada kartu AVOID Impact telah dikonfirmasi sesuai penggunaan aktif tiap pemain.',
     archiveNote:
       'Rekor match terdokumentasi saat ini mencatat kemenangan bersih atas Maverick (2-0), Aura E-Sport (1-0), YGC (2-0), dan Evrosheim (1-0).',
   },
@@ -67,7 +67,7 @@ export const DIVISIONS = [
     establishedDisplay: null,
     crestSrc: '/assets/brand/avoid-city-logo.webp',
     rosterNote:
-      'Ikon karakter Flash Peak pada AVOID Nova dipetakan sebagai perwakilan role posisi masing-masing pemain.',
+      'Seluruh karakter Flash Peak pada kartu AVOID Nova (5 Inti + 3 Sub) telah dikonfirmasi sesuai roster aktif.',
     archiveNote:
       'Arsip tanding resmi untuk skuad AVOID Nova terbaru sedang dihimpun seiring agenda scrim dan turnamen berjalan.',
   },
