@@ -26,6 +26,8 @@
   /* 4. Functional Competitive Status Semantics (Broadcast Register: Always Paired with "W"/"L" Text) */
   --status-win: #34D399;
   --status-win-bg: #112820;
+  --status-draw: #F7B94B;
+  --status-draw-bg: #2A2113;
   --status-loss: #F58478;
   --status-loss-bg: #2B1616;
   --status-silver: #CBD5E1;
@@ -81,6 +83,8 @@
 
   --color-status-win: var(--status-win);
   --color-status-win-bg: var(--status-win-bg);
+  --color-status-draw: var(--status-draw);
+  --color-status-draw-bg: var(--status-draw-bg);
   --color-status-loss: var(--status-loss);
   --color-status-loss-bg: var(--status-loss-bg);
   --color-status-silver: var(--status-silver);

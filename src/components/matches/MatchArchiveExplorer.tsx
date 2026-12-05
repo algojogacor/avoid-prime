@@ -16,10 +16,12 @@ import type {
 export interface MatchArchiveExplorerProps {
   readonly records: readonly MatchRecord[];
   readonly totalOpponents: number;
+  readonly emptyMessage?: string;
 }
 
 function OutcomeChip({ outcome }: { readonly outcome: MatchOutcome }) {
   const isWin = outcome === 'W';
+  const isDraw = outcome === 'D';
 
   return (
     <span
@@ -27,11 +29,16 @@ function OutcomeChip({ outcome }: { readonly outcome: MatchOutcome }) {
         'inline-flex h-[28px] min-w-[32px] items-center justify-center rounded-[var(--radius-xs)] border px-2 font-heading text-sm font-bold tabular-nums',
         isWin
           ? 'border-status-win/45 bg-status-win-bg text-status-win'
-          : 'border-status-loss/45 bg-status-loss-bg text-status-loss'
+          : isDraw
+            ? 'border-status-draw/45 bg-status-draw-bg text-status-draw'
+            : 'border-status-loss/45 bg-status-loss-bg text-status-loss'
       )}
     >
       {outcome}
-      <span className="sr-only"> ({isWin ? 'Menang' : 'Kalah'})</span>
+      <span className="sr-only">
+        {' '}
+        ({isWin ? 'Menang' : isDraw ? 'Seri' : 'Kalah'})
+      </span>
     </span>
   );
 }
@@ -42,6 +49,7 @@ function EncounterDetails({ record }: { readonly record: MatchRecord }) {
       <ol className="flex flex-wrap gap-2">
         {record.results.map((result, idx) => {
           const isWin = result === 'W';
+          const isDraw = result === 'D';
           const dateEntry = record.dates?.[idx] ?? null;
           const scoreEntry = record.scores?.[idx] ?? null;
 
@@ -56,10 +64,14 @@ function EncounterDetails({ record }: { readonly record: MatchRecord }) {
               <span
                 className={cn(
                   'font-semibold',
-                  isWin ? 'text-status-win' : 'text-status-loss'
+                  isWin
+                    ? 'text-status-win'
+                    : isDraw
+                      ? 'text-status-draw'
+                      : 'text-status-loss'
                 )}
               >
-                {isWin ? 'Menang (W)' : 'Kalah (L)'}
+                {isWin ? 'Menang (W)' : isDraw ? 'Seri (D)' : 'Kalah (L)'}
               </span>
               {dateEntry || scoreEntry ? (
                 <span className="ml-2 text-xs text-ink-muted tabular-nums">
@@ -82,6 +94,7 @@ function EncounterDetails({ record }: { readonly record: MatchRecord }) {
 export function MatchArchiveExplorer({
   records,
   totalOpponents,
+  emptyMessage = 'Belum ada catatan pertandingan yang dipublikasikan untuk divisi ini.',
 }: MatchArchiveExplorerProps) {
   const [query, setQuery] = useState('');
   const [outcomeFilter, setOutcomeFilter] =
@@ -101,7 +114,7 @@ export function MatchArchiveExplorer({
   if (records.length === 0) {
     return (
       <div className="mt-8 rounded-[var(--radius-sm)] border border-border-strong bg-surface-card p-8 text-base text-ink-secondary">
-        Belum ada catatan pertandingan yang dipublikasikan.
+        {emptyMessage}
       </div>
     );
   }
@@ -130,6 +143,7 @@ export function MatchArchiveExplorer({
   }[] = [
     { value: 'all', label: `Semua (${totalOpponents})` },
     { value: 'undefeated', label: 'Tak Terkalahkan' },
+    { value: 'has_draw', label: 'Ada Seri' },
     { value: 'has_loss', label: 'Ada Kekalahan' },
     { value: 'multi_match', label: 'Multi-Laga' },
   ];
@@ -302,7 +316,7 @@ export function MatchArchiveExplorer({
                     scope="col"
                     className="px-3 py-3.5 whitespace-nowrap tabular-nums lg:px-4"
                   >
-                    Rekor W-L
+                    Rekor W-D-L
                   </th>
                   <th scope="col" className="px-3 py-3.5 lg:px-4">
                     Urutan Hasil
@@ -332,7 +346,9 @@ export function MatchArchiveExplorer({
                           {stats.played} Laga
                         </td>
                         <td className="px-3 py-4 font-heading text-base font-bold whitespace-nowrap tabular-nums text-ink-primary lg:px-4">
-                          {stats.wins}W - {stats.losses}L
+                          {stats.draws > 0
+                            ? `${stats.wins}W - ${stats.draws}D - ${stats.losses}L`
+                            : `${stats.wins}W - ${stats.losses}L`}
                         </td>
                         <td className="px-3 py-4 lg:px-4">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -421,7 +437,9 @@ export function MatchArchiveExplorer({
                       </div>
 
                       <span className="shrink-0 rounded-[var(--radius-xs)] border border-border-subtle bg-bg-elevated px-2.5 py-1 font-heading text-sm font-bold tabular-nums text-ink-primary">
-                        {stats.wins}W - {stats.losses}L
+                        {stats.draws > 0
+                          ? `${stats.wins}W - ${stats.draws}D - ${stats.losses}L`
+                          : `${stats.wins}W - ${stats.losses}L`}
                       </span>
                     </div>
 

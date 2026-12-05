@@ -6,9 +6,13 @@ import {
   AUDIO_TRACKS,
   EXPERIENCE_BEATS,
   type ExperienceBeatId,
+  type Playable3DDivisionId,
 } from '@/data/experience';
-import { ORGANIZATION } from '@/data/organization';
-import { getResolvedRoster } from '@/data/selectors';
+import { ORGANIZATION_PROFILE } from '@/data/organization';
+import {
+  getPlayersByDivision,
+  getPlayersWithCharacters,
+} from '@/data/selectors';
 import { ExperienceAudioController } from '@/components/experience/AudioController';
 import { ExperienceHudPanels } from '@/components/experience/ExperienceHudPanels';
 import {
@@ -21,7 +25,7 @@ import type { CharacterKey, PlayerWithCharacter } from '@/types/roster';
 export interface FullExperienceShellProps {
   readonly initialBeat: ExperienceBeatId;
   readonly onBeatChange: (beat: ExperienceBeatId) => void;
-  readonly onSwitchToStandard: () => void;
+  readonly onSwitchToStandard: (targetHref?: string) => void;
 }
 
 export default function FullExperienceShell({
@@ -29,21 +33,29 @@ export default function FullExperienceShell({
   onBeatChange,
   onSwitchToStandard,
 }: FullExperienceShellProps): React.JSX.Element {
-  const players = useMemo(() => getResolvedRoster(), []);
+  const [selectedDivision, setSelectedDivision] =
+    useState<Playable3DDivisionId>('prime');
+
+  const divisionPlayers = useMemo(
+    () => getPlayersWithCharacters(getPlayersByDivision(selectedDivision)),
+    [selectedDivision]
+  );
+
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<MatchdayWorldEngine | null>(null);
   const audioRef = useRef<ExperienceAudioController | null>(null);
 
   const [activeBeat, setActiveBeat] = useState<ExperienceBeatId>(initialBeat);
-  const [inspectedPlayer, setInspectedPlayer] = useState<PlayerWithCharacter | null>(null);
+  const [inspectedPlayer, setInspectedPlayer] =
+    useState<PlayerWithCharacter | null>(null);
   const [isInitialReady, setIsInitialReady] = useState(false);
-  const [showIntroSkip, setShowIntroSkip] = useState(initialBeat === 'arrival');
+  const [showIntroSkip, setShowIntroSkip] = useState(initialBeat === 'tunnel');
   const [loadProgress, setLoadProgress] = useState<LoadProgressSnapshot>({
     stage: 'initial',
     loadedCount: 0,
-    totalInitialCount: 4,
+    totalInitialCount: 5,
     percent: 0,
-    currentLabel: 'Menginisialisasi arena 3D AVOID Prime...',
+    currentLabel: 'Menginisialisasi arena 3D AVOID CITY...',
     loadedCharacters: [],
   });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -57,9 +69,8 @@ export default function FullExperienceShell({
   const [animationsPaused, setAnimationsPaused] = useState(false);
   const [liveFps, setLiveFps] = useState<number | null>(null);
 
-  // Ref for stable callback inside Three.js pointer click
-  const playersRef = useRef(players);
-  playersRef.current = players;
+  const playersRef = useRef(divisionPlayers);
+  playersRef.current = divisionPlayers;
 
   const handleSelectPlayer = useCallback(
     (player: PlayerWithCharacter) => {
@@ -85,7 +96,12 @@ export default function FullExperienceShell({
     [handleSelectPlayer]
   );
 
-  // Initialize Three.js engine & audio controller
+  const handleSelectDivision = useCallback((divisionId: Playable3DDivisionId) => {
+    setSelectedDivision(divisionId);
+    setInspectedPlayer(null);
+    engineRef.current?.setActiveDivision(divisionId);
+  }, []);
+
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
@@ -111,7 +127,7 @@ export default function FullExperienceShell({
         onProgress: (snap) => setLoadProgress(snap),
         onInitialReady: () => {
           setIsInitialReady(true);
-          if (!prefersReduced && initialBeat === 'arrival') {
+          if (!prefersReduced && initialBeat === 'tunnel') {
             window.setTimeout(() => setShowIntroSkip(false), 2300);
           }
         },
@@ -156,14 +172,17 @@ export default function FullExperienceShell({
   const handleCyclePlayer = useCallback(
     (delta: number) => {
       if (!inspectedPlayer) return;
-      const idx = players.findIndex((p) => p.id === inspectedPlayer.id);
+      const idx = divisionPlayers.findIndex((p) => p.id === inspectedPlayer.id);
       if (idx < 0) return;
-      const next = players[(idx + delta + players.length) % players.length];
+      const next =
+        divisionPlayers[
+          (idx + delta + divisionPlayers.length) % divisionPlayers.length
+        ];
       if (next) {
         handleSelectPlayer(next);
       }
     },
-    [inspectedPlayer, players, handleSelectPlayer]
+    [inspectedPlayer, divisionPlayers, handleSelectPlayer]
   );
 
   const handleToggleAudio = useCallback(async () => {
@@ -174,12 +193,15 @@ export default function FullExperienceShell({
     setAudioEnabled(started);
   }, [audioEnabled]);
 
-  const handleSwitchTrack = useCallback(async (track: 'lobby' | 'match') => {
-    setAudioTrack(track);
-    if (audioRef.current && audioEnabled) {
-      await audioRef.current.switchTrack(track);
-    }
-  }, [audioEnabled]);
+  const handleSwitchTrack = useCallback(
+    async (track: 'lobby' | 'match') => {
+      setAudioTrack(track);
+      if (audioRef.current && audioEnabled) {
+        await audioRef.current.switchTrack(track);
+      }
+    },
+    [audioEnabled]
+  );
 
   const handleVolumeChange = useCallback((vol: number) => {
     setAudioVolume(vol);
@@ -207,7 +229,6 @@ export default function FullExperienceShell({
     engineRef.current?.skipIntro();
   }, []);
 
-  // Keyboard navigation shortcuts (1-6 chapters, Arrows in inspect, Escape to exit inspect)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
@@ -251,7 +272,6 @@ export default function FullExperienceShell({
       data-loaded-chars={loadProgress.loadedCharacters.length}
       className="fixed inset-0 z-[450] overflow-hidden bg-bg-canvas text-ink-primary select-none"
     >
-      {/* Interactive 3D WebGL Canvas Mount */}
       <div
         ref={canvasHostRef}
         data-testid="three-canvas-host"
@@ -259,22 +279,22 @@ export default function FullExperienceShell({
       />
 
       {/* Top Persistent Full Experience HUD Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle/80 bg-bg-canvas/82 px-3 py-2 backdrop-blur-md sm:px-5">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle/80 bg-bg-canvas/85 px-3 py-2 backdrop-blur-md sm:px-5">
         <div className="pointer-events-auto flex items-center gap-2.5">
           <button
             type="button"
-            onClick={() => handleNavigateBeat('arrival')}
+            onClick={() => handleNavigateBeat('tunnel')}
             className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-left"
           >
             <Image
-              src={ORGANIZATION.logoSrc}
-              alt={ORGANIZATION.logoAlt}
+              src={ORGANIZATION_PROFILE.logoSrc}
+              alt={ORGANIZATION_PROFILE.logoAlt}
               width={32}
               height={32}
               className="h-8 w-8 object-contain"
             />
             <span className="font-display text-sm font-bold tracking-[0.03em] text-ink-primary sm:text-base">
-              AVOID PRIME
+              AVOID CITY
             </span>
           </button>
           <span className="hidden border-l border-border-subtle pl-2.5 font-heading text-xs font-semibold tracking-[0.08em] text-accent-ink uppercase lg:inline">
@@ -282,9 +302,9 @@ export default function FullExperienceShell({
           </span>
         </div>
 
-        {/* 6 Chapter Navigation Controls */}
+        {/* 5 Zone Navigation Controls */}
         <nav
-          aria-label="Navigasi zona 3D AVOID Prime"
+          aria-label="Navigasi zona 3D AVOID CITY"
           className="pointer-events-auto order-3 flex w-full items-center gap-1 overflow-x-auto pt-1 md:order-2 md:w-auto md:pt-0"
         >
           {EXPERIENCE_BEATS.map((beat) => {
@@ -314,7 +334,9 @@ export default function FullExperienceShell({
             type="button"
             data-testid="audio-toggle-button"
             aria-pressed={audioEnabled}
-            aria-label={audioEnabled ? 'Matikan audio Flash Peak' : 'Nyalakan audio Flash Peak'}
+            aria-label={
+              audioEnabled ? 'Matikan audio Flash Peak' : 'Nyalakan audio Flash Peak'
+            }
             onClick={() => void handleToggleAudio()}
             className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 border px-2.5 font-heading text-xs font-bold tracking-[0.05em] uppercase transition-colors ${
               audioEnabled
@@ -376,7 +398,7 @@ export default function FullExperienceShell({
           <button
             type="button"
             data-testid="switch-to-standard-button"
-            onClick={onSwitchToStandard}
+            onClick={() => onSwitchToStandard()}
             className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 border border-border-strong bg-surface-card/95 px-3 font-heading text-xs font-bold tracking-[0.05em] text-ink-primary uppercase hover:border-accent-primary hover:bg-surface-subtle"
           >
             <span>Standard Mode</span>
@@ -384,7 +406,6 @@ export default function FullExperienceShell({
         </div>
       </header>
 
-      {/* Skippable Tunnel Reveal Intro Pill */}
       {isInitialReady && showIntroSkip && !errorMessage && !contextLost && (
         <div className="fixed top-20 right-4 z-30">
           <button
@@ -397,7 +418,6 @@ export default function FullExperienceShell({
         </div>
       )}
 
-      {/* Real Asset Loading Overlay (Progress derived strictly from actual loaded GLBs) */}
       {!isInitialReady && !errorMessage && !contextLost && (
         <div
           role="status"
@@ -406,17 +426,17 @@ export default function FullExperienceShell({
           className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-bg-canvas/96 px-6 text-center"
         >
           <Image
-            src={ORGANIZATION.logoSrc}
-            alt={ORGANIZATION.logoAlt}
+            src={ORGANIZATION_PROFILE.logoSrc}
+            alt={ORGANIZATION_PROFILE.logoAlt}
             width={84}
             height={84}
             className="h-20 w-20 object-contain"
           />
           <p className="mt-4 font-heading text-xs font-semibold tracking-[0.14em] text-accent-ink uppercase">
-            AVOID Prime · Matchday World 3D
+            AVOID CITY · Matchday World 3D
           </p>
           <h2 className="mt-1 font-display text-2xl font-bold text-ink-primary">
-            Memuat Aset 3D Resmi Flash Peak
+            Memuat 11 Karakter Resmi Flash Peak
           </h2>
           <p className="mt-2 text-sm text-ink-secondary">{loadProgress.currentLabel}</p>
 
@@ -433,7 +453,7 @@ export default function FullExperienceShell({
 
           <button
             type="button"
-            onClick={onSwitchToStandard}
+            onClick={() => onSwitchToStandard()}
             className="mt-6 inline-flex min-h-[42px] cursor-pointer items-center border border-border-strong bg-surface-card px-4 font-heading text-xs font-bold tracking-[0.05em] text-ink-primary uppercase hover:bg-surface-subtle"
           >
             Beralih ke Standard Mode
@@ -441,7 +461,6 @@ export default function FullExperienceShell({
         </div>
       )}
 
-      {/* WebGL Context Lost or Asset Load Failure Graceful Fallback */}
       {(errorMessage || contextLost) && (
         <div
           role="alert"
@@ -457,7 +476,7 @@ export default function FullExperienceShell({
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
               {contextLost
-                ? 'GPU atau browser melepaskan konteks WebGL. Anda dapat mencoba memuat ulang arena 3D atau langsung melanjutkan di Standard Mode.'
+                ? 'GPU atau browser melepaskan konteks WebGL. Anda dapat memuat ulang arena 3D atau beralih ke Standard Mode.'
                 : errorMessage}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -470,7 +489,7 @@ export default function FullExperienceShell({
               </button>
               <button
                 type="button"
-                onClick={onSwitchToStandard}
+                onClick={() => onSwitchToStandard()}
                 className="chamfer-peak inline-flex min-h-[44px] cursor-pointer items-center bg-accent-primary px-5 font-heading text-xs font-bold tracking-[0.05em] text-ink-on-accent uppercase hover:bg-accent-primary-hover"
               >
                 Lanjut ke Standard Mode
@@ -480,15 +499,17 @@ export default function FullExperienceShell({
         </div>
       )}
 
-      {/* Active Scene Beat HUD & Player Inspection Overlay */}
       {isInitialReady && !errorMessage && !contextLost && (
         <ExperienceHudPanels
           activeBeat={activeBeat}
+          selectedDivision={selectedDivision}
+          divisionPlayers={divisionPlayers}
           inspectedPlayer={inspectedPlayer}
           loadedCharacters={loadProgress.loadedCharacters}
           animationsPaused={animationsPaused}
           audioEnabled={audioEnabled}
           onNavigateBeat={handleNavigateBeat}
+          onSelectDivision={handleSelectDivision}
           onSelectPlayer={handleSelectPlayer}
           onCloseInspect={handleCloseInspect}
           onPrevPlayer={() => handleCyclePlayer(-1)}
@@ -497,6 +518,7 @@ export default function FullExperienceShell({
           onCameraPreset={handleCameraPreset}
           onToggleAnimations={handleToggleAnimations}
           onPlayGoalStinger={() => void audioRef.current?.playGoalStinger()}
+          onNavigateStandard={onSwitchToStandard}
         />
       )}
     </div>

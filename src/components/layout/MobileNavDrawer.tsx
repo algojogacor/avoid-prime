@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { NavItem } from '@/types/organization';
@@ -7,10 +8,12 @@ import { ModeSwitchButton } from '@/components/experience/ModeSwitchButton';
 
 export interface MobileNavDrawerProps {
   readonly items: readonly NavItem[];
+  readonly activePath: string;
 }
 
 export function MobileNavDrawer({
   items,
+  activePath,
 }: MobileNavDrawerProps): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -85,7 +88,7 @@ export function MobileNavDrawer({
             >
               <div className="flex items-center justify-between border-b border-border-subtle pb-4">
                 <span className="font-display text-base font-bold tracking-[0.02em] text-ink-primary">
-                  AVOID PRIME
+                  AVOID CITY HUB
                 </span>
                 <button
                   ref={closeButtonRef}
@@ -115,23 +118,33 @@ export function MobileNavDrawer({
                 aria-label="Navigasi seluler"
                 className="mt-4 flex flex-col gap-1"
               >
-                <a
-                  href="#home"
-                  onClick={() => setIsOpen(false)}
-                  className="flex min-h-[48px] items-center rounded-[4px] px-3 font-heading text-lg font-semibold tracking-[0.02em] text-ink-primary no-underline transition-colors duration-[var(--dur-micro)] hover:bg-surface-subtle"
-                >
-                  Beranda
-                </a>
-                {items.map((item) => (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className="flex min-h-[48px] items-center rounded-[4px] px-3 font-heading text-lg font-semibold tracking-[0.02em] text-ink-secondary no-underline transition-colors duration-[var(--dur-micro)] hover:bg-surface-subtle hover:text-ink-primary"
-                  >
-                    {item.label}
-                  </a>
-                ))}
+                {items.map((item) => {
+                  const isActive =
+                    item.href === '/'
+                      ? activePath === '/'
+                      : activePath.startsWith(item.href);
+
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex min-h-[48px] items-center justify-between rounded-[4px] px-3 font-heading text-lg font-semibold tracking-[0.02em] no-underline transition-colors duration-[var(--dur-micro)] ${
+                        isActive
+                          ? 'bg-accent-primary/15 text-ink-primary'
+                          : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {item.badge ? (
+                        <span className="rounded-[2px] border border-accent-primary/45 bg-accent-primary/15 px-2 py-0.5 font-heading text-xs font-bold text-accent-ink">
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
               </nav>
 
               <div className="mt-auto border-t border-border-subtle pt-4">
@@ -140,7 +153,7 @@ export function MobileNavDrawer({
                   onBeforeSwitch={() => setIsOpen(false)}
                 />
                 <p className="mt-4 font-sans text-sm text-ink-muted">
-                  Divisi Avoid City · Flash Peak
+                  AVOID CITY Ecosystem · Flash Peak Indonesia
                 </p>
               </div>
             </div>

@@ -1,22 +1,24 @@
+import type { DivisionProfile } from '@/types/divisions';
 import type { OrganizationProfile } from '@/types/organization';
 import type { Achievement } from '@/types/records';
 import type { PlayerWithCharacter } from '@/types/roster';
-import {
-  formatLeadershipLabel,
-  formatSquadTierLabel,
-} from '@/data/selectors';
+import type { TournamentOverview } from '@/types/tournament';
 
 export interface StructuredDataProps {
   readonly organization: OrganizationProfile;
+  readonly divisions: readonly DivisionProfile[];
   readonly players: readonly PlayerWithCharacter[];
   readonly achievements: readonly Achievement[];
+  readonly tournament: TournamentOverview;
   readonly siteUrl: string;
 }
 
 export function StructuredData({
   organization,
+  divisions,
   players,
   achievements,
+  tournament,
   siteUrl,
 }: StructuredDataProps): React.JSX.Element {
   const baseUrl = siteUrl.replace(/\/+$/, '');
@@ -30,41 +32,46 @@ export function StructuredData({
         '@type': 'WebSite',
         '@id': websiteId,
         url: `${baseUrl}/`,
-        name: organization.name,
+        name: `${organization.name} Hub`,
         inLanguage: 'id',
         publisher: { '@id': orgId },
       },
       {
-        '@type': ['SportsTeam', 'Organization'],
+        '@type': ['SportsOrganization', 'Organization'],
         '@id': orgId,
         name: organization.name,
         url: `${baseUrl}/`,
         sport: organization.game,
         foundingDate: organization.establishedIso,
-        slogan: organization.brandMessage,
-        parentOrganization: {
-          '@type': 'Organization',
-          name: organization.parentOrganization,
-        },
+        slogan: organization.motto,
         logo: `${baseUrl}${organization.logoFallbackPng}`,
+        sameAs: [organization.discordUrl],
+        subOrganization: divisions
+          .filter((d) => d.id !== 'academy')
+          .map((division) => ({
+            '@type': 'SportsTeam',
+            name: division.name,
+            sport: organization.game,
+            slogan: division.tagline,
+          })),
         award: achievements.map(
           (item) => `${item.placementLabelId} ${item.eventName}`
         ),
-        member: players.map((player) => {
-          const leadership = formatLeadershipLabel(player.leadershipRole);
-          const tier = formatSquadTierLabel(player.squadTier);
-          const rolesText = player.roles.join('/');
-          const jobTitle = leadership
-            ? `${leadership}, ${tier} (${rolesText})`
-            : `${tier} (${rolesText})`;
-
-          return {
-            '@type': 'Person',
-            name: player.displayName,
-            alternateName: player.ign,
-            jobTitle,
-          };
-        }),
+        member: players.slice(0, 12).map((player) => ({
+          '@type': 'Person',
+          name: player.displayName,
+          alternateName: player.ign,
+          jobTitle: `${player.divisionId.toUpperCase()} (${player.roles.join('/')})`,
+        })),
+      },
+      {
+        '@type': 'SportsEvent',
+        name: tournament.title,
+        description: tournament.subtitle,
+        url: `${baseUrl}/tournament`,
+        sport: tournament.game,
+        eventStatus: 'https://schema.org/EventScheduled',
+        organizer: { '@id': orgId },
       },
     ],
   };

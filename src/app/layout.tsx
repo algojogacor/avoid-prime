@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { Barlow, Barlow_Condensed, Chakra_Petch } from 'next/font/google';
 import '@/styles/globals.css';
-import { NAV_ITEMS } from '@/data/navigation';
-import { ORGANIZATION } from '@/data/organization';
+import { PRIMARY_NAV_ITEMS } from '@/data/navigation';
+import { ORGANIZATION_PROFILE } from '@/data/organization';
 import { getSiteUrl } from '@/lib/site-url';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { ExperienceProvider } from '@/components/experience/ExperienceProvider';
 
-const EXPERIENCE_INIT_SCRIPT = `(function(){try{var p=new URLSearchParams(window.location.search).get('mode');var m=(p==='standard'||p==='full')?p:window.localStorage.getItem('avoid_prime_experience_mode');document.documentElement.dataset.experience=(m==='standard'||m==='full')?m:'selecting';}catch(e){document.documentElement.dataset.experience='selecting';}})();`;
+const EXPERIENCE_INIT_SCRIPT = `(function(){try{var p=new URLSearchParams(window.location.search).get('mode');var m=(p==='standard'||p==='full')?p:window.localStorage.getItem('avoid_prime_experience_mode');document.documentElement.dataset.experience=(m==='full')?'full':'standard';}catch(e){document.documentElement.dataset.experience='standard';}})();`;
 
 const chakraPetch = Chakra_Petch({
   subsets: ['latin'],
@@ -38,34 +38,37 @@ const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'AVOID Prime | Tim Kompetitif Flash Peak dari Avoid City',
+  title: {
+    default: 'AVOID CITY HUB | Portal Resmi Ekosistem Flash Peak Indonesia',
+    template: '%s | AVOID CITY HUB',
+  },
   description:
-    'Profil resmi AVOID Prime, divisi Second Wave Avoid City di Flash Peak. Lihat 11 pemain skuad, prestasi Infinity S1 dan OneLiga S1, serta arsip laga.',
+    'Portal resmi AVOID CITY (Flash Peak): divisi AVOID Prime, Impact, dan Nova, Turnamen Resmi Season 1 berhadiah Rp 300.000, serta jalur seleksi Avoid City Academy.',
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
     locale: 'id_ID',
-    siteName: 'AVOID Prime',
-    title: 'AVOID Prime | Tim Kompetitif Flash Peak dari Avoid City',
+    siteName: 'AVOID CITY HUB',
+    title: 'AVOID CITY HUB | We Avoid Limits, We Peak Together.',
     description:
-      'Profil resmi AVOID Prime, divisi Second Wave Avoid City di Flash Peak. Lihat 11 pemain skuad, prestasi Infinity S1 dan OneLiga S1, serta arsip laga.',
+      'Ekosistem resmi Flash Peak Indonesia: AVOID Prime, Impact, Nova, Academy Tryout, dan Turnamen Season 1.',
     url: '/',
     images: [
       {
         url: '/assets/brand/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'AVOID Prime Official Team Profile',
+        alt: 'AVOID CITY HUB Official Brand Banner',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'AVOID Prime | Tim Kompetitif Flash Peak dari Avoid City',
+    title: 'AVOID CITY HUB | Ekosistem Resmi Flash Peak',
     description:
-      'Profil resmi AVOID Prime, divisi Second Wave Avoid City di Flash Peak.',
+      'Divisi AVOID Prime, Impact, Nova, Open Recruitment Academy, dan Turnamen Season 1.',
     images: ['/assets/brand/og-image.png'],
   },
   icons: {
@@ -78,7 +81,7 @@ export const metadata: Metadata = {
   },
   manifest: '/site.webmanifest',
   appleWebApp: {
-    title: 'AVOID Prime',
+    title: 'AVOID CITY',
   },
 };
 
@@ -98,16 +101,22 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: EXPERIENCE_INIT_SCRIPT }}
         />
       </head>
-      <body className="min-h-dvh bg-bg-canvas text-ink-primary antialiased">
+      <body className="min-h-screen bg-bg-canvas font-sans text-ink-primary antialiased">
         <ExperienceProvider>
           <a href="#main-content" className="skip-link">
-            Lewati ke konten utama
+            Langsung ke konten utama
           </a>
-          <SiteHeader organization={ORGANIZATION} navItems={NAV_ITEMS} />
-          <main id="main-content" tabIndex={-1}>
+          <SiteHeader
+            organization={ORGANIZATION_PROFILE}
+            navItems={PRIMARY_NAV_ITEMS}
+          />
+          <main id="main-content" tabIndex={-1} className="outline-none">
             {children}
           </main>
-          <SiteFooter organization={ORGANIZATION} navItems={NAV_ITEMS} />
+          <SiteFooter
+            organization={ORGANIZATION_PROFILE}
+            navItems={PRIMARY_NAV_ITEMS}
+          />
         </ExperienceProvider>
       </body>
     </html>

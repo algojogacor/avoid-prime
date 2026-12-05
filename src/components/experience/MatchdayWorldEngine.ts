@@ -4,8 +4,10 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   CHARACTER_3D_ORDER,
   CHARACTER_3D_SPECS,
+  DIVISION_3D_LINEUPS,
   WORLD_3D_ASSETS,
   type ExperienceBeatId,
+  type Playable3DDivisionId,
 } from '@/data/experience';
 import type { CharacterKey } from '@/types/roster';
 
@@ -44,23 +46,19 @@ interface CameraPose {
 }
 
 const BEAT_CAMERAS_DESKTOP: Readonly<Record<ExperienceBeatId, CameraPose>> = {
-  arrival: {
+  tunnel: {
     position: new THREE.Vector3(0, 2.05, 6.4),
     target: new THREE.Vector3(0, 1.05, -0.2),
-  },
-  origin: {
-    position: new THREE.Vector3(-4.2, 2.15, 3.6),
-    target: new THREE.Vector3(-11.4, 2.1, -3.8),
   },
   squad: {
     position: new THREE.Vector3(0, 2.45, 9.6),
     target: new THREE.Vector3(0, 1.05, 0.1),
   },
   honours: {
-    position: new THREE.Vector3(4.8, 2.0, 2.8),
+    position: new THREE.Vector3(4.6, 2.05, 3.3),
     target: new THREE.Vector3(11.6, 1.85, -3.6),
   },
-  matches: {
+  archive: {
     position: new THREE.Vector3(0, 3.3, -1.6),
     target: new THREE.Vector3(0, 3.4, -12.2),
   },
@@ -115,7 +113,7 @@ function createArchivalPlaqueTexture(options: {
     // Club header
     ctx.fillStyle = '#A39E95';
     ctx.font = '700 28px "Barlow Condensed", "Arial Narrow", sans-serif';
-    ctx.fillText('AVOID PRIME · ARSIP PRESTASI RESMI', 96, 174);
+    ctx.fillText('AVOID CITY · ARSIP PRESTASI PRIME', 96, 174);
 
     // Placement numeral/title
     ctx.fillStyle = options.accentHex;
@@ -167,43 +165,43 @@ function createScoreboardCanvasTexture(): THREE.CanvasTexture {
     ctx.strokeRect(18, 22, canvas.width - 36, canvas.height - 40);
 
     ctx.fillStyle = '#F7B94B';
-    ctx.font = '700 32px "Barlow Condensed", sans-serif';
-    ctx.fillText('AVOID PRIME · MATCHDAY LEDGER · FLASH PEAK', 64, 92);
+    ctx.font = '700 30px "Barlow Condensed", sans-serif';
+    ctx.fillText('AVOID CITY · MATCHDAY & TOURNAMENT S1 HUB', 64, 90);
 
     ctx.fillStyle = '#F2EFE9';
-    ctx.font = '700 132px "Chakra Petch", sans-serif';
-    ctx.fillText('10W  —  2L', 64, 248);
+    ctx.font = '700 112px "Chakra Petch", sans-serif';
+    ctx.fillText('16W  1D  2L', 64, 236);
 
     ctx.fillStyle = '#34D399';
-    ctx.font = '700 44px "Barlow Condensed", sans-serif';
-    ctx.fillText('83.3% WIN RATE · 9 TIM LAWAN TERDOKUMENTASI', 64, 326);
+    ctx.font = '700 38px "Barlow Condensed", sans-serif';
+    ctx.fillText('PRIME 84% WIN RATE · IMPACT 6W-0L (100%)', 64, 314);
 
-    ctx.fillStyle = '#A39E95';
-    ctx.font = '500 28px "Barlow", sans-serif';
+    ctx.fillStyle = '#C2BEB6';
+    ctx.font = '600 28px "Barlow Condensed", sans-serif';
     ctx.fillText(
-      'Berdasarkan catatan pertandingan yang terdokumentasi saat ini (12 hasil laga)',
+      'TURNAMEN S1: 6 / 24 TIM TERISI · PRIZEPOOL RP 300.000 · INFINITY S2 CHAMPION',
       64,
-      404
+      392
     );
 
-    // Right side summary blocks
-    const pills: readonly [string, boolean][] = [
-      ['W', true], ['W', true], ['W', true], ['W', true], ['L', false], ['W', true],
-      ['W', true], ['W', true], ['L', false], ['W', true], ['W', true], ['W', true],
+    // Right side summary blocks (Prime 15-opponent results)
+    const pills: readonly [string, 'W' | 'D' | 'L'][] = [
+      ['W', 'W'], ['W', 'W'], ['W', 'W'], ['D', 'D'], ['W', 'W'], ['L', 'L'],
+      ['W', 'W'], ['W', 'W'], ['L', 'L'], ['W', 'W'], ['W', 'W'], ['W', 'W'],
     ];
-    pills.forEach(([label, isWin], idx) => {
+    pills.forEach(([label, outcome], idx) => {
       const col = idx % 6;
       const row = Math.floor(idx / 6);
       const x = 860 + col * 62;
       const y = 148 + row * 68;
-      ctx.fillStyle = isWin ? '#112820' : '#2B1616';
+      ctx.fillStyle = outcome === 'W' ? '#112820' : outcome === 'D' ? '#2A2113' : '#2B1616';
       ctx.fillRect(x, y, 50, 52);
-      ctx.strokeStyle = isWin ? '#34D399' : '#F58478';
+      ctx.strokeStyle = outcome === 'W' ? '#34D399' : outcome === 'D' ? '#F7B94B' : '#F58478';
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, 50, 52);
-      ctx.fillStyle = isWin ? '#34D399' : '#F58478';
+      ctx.fillStyle = outcome === 'W' ? '#34D399' : outcome === 'D' ? '#F7B94B' : '#F58478';
       ctx.font = '700 28px "Barlow Condensed", sans-serif';
-      ctx.fillText(label, x + (isWin ? 14 : 18), y + 36);
+      ctx.fillText(label, x + (outcome === 'W' ? 14 : 18), y + 36);
     });
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -232,7 +230,8 @@ export class MatchdayWorldEngine {
   private inspectSpotlight: THREE.SpotLight | null = null;
   private inspectSpotTarget: THREE.Object3D | null = null;
 
-  private activeBeat: ExperienceBeatId = 'arrival';
+  private activeBeat: ExperienceBeatId = 'tunnel';
+  private activeDivision: Playable3DDivisionId = 'prime';
   private inspectedCharacter: CharacterKey | null = null;
   private animationsPaused = false;
   private introActive = false;
@@ -469,47 +468,55 @@ export class MatchdayWorldEngine {
 
     const plaqueSpecs = [
       {
-        x: -1.7,
+        x: -2.4,
         placement: 'JUARA 1',
-        title: 'INFINITY S1',
-        subtitle: 'Turnamen Kompetitif Flash Peak',
-        footer: 'Detail tanggal & skor belum terdokumentasi',
+        title: 'INFINITY S2',
+        subtitle: '04-12-2026 · 2-0 vs Luminous (6-3, 5-4)',
+        footer: 'Back-to-Back Champion Flash Peak',
         accentHex: '#F5A623',
       },
       {
-        x: 1.7,
+        x: 0,
+        placement: 'JUARA 1',
+        title: 'INFINITY S1',
+        subtitle: '15-11-2026 · Gelar Juara Perdana',
+        footer: 'Dokumentasi Live Leozeo Gaming',
+        accentHex: '#F5A623',
+      },
+      {
+        x: 2.4,
         placement: 'JUARA 2',
         title: 'ONELIGA S1',
-        subtitle: 'Turnamen Kompetitif Flash Peak',
-        footer: 'Detail tanggal & skor belum terdokumentasi',
+        subtitle: '19-10-2026 · Podium Perdana',
+        footer: 'Arsip Turnamen Second Wave',
         accentHex: '#CBD5E1',
       },
     ];
     for (const ps of plaqueSpecs) {
       const pedestal = new THREE.Mesh(
-        new THREE.BoxGeometry(2.5, 0.45, 0.7),
+        new THREE.BoxGeometry(2.15, 0.45, 0.7),
         new THREE.MeshStandardMaterial({ color: '#181C23', roughness: 0.7, metalness: 0.25 })
       );
       pedestal.position.set(ps.x, 0.225, 0);
       honoursGroup.add(pedestal);
 
       const slab = new THREE.Mesh(
-        new THREE.BoxGeometry(2.25, 3.0, 0.18),
+        new THREE.BoxGeometry(1.98, 2.75, 0.18),
         new THREE.MeshStandardMaterial({ color: '#101318', roughness: 0.55, metalness: 0.35 })
       );
-      slab.position.set(ps.x, 1.98, 0);
+      slab.position.set(ps.x, 1.85, 0);
       honoursGroup.add(slab);
 
       const faceTex = createArchivalPlaqueTexture(ps);
       const face = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.14, 2.86),
+        new THREE.PlaneGeometry(1.86, 2.6),
         new THREE.MeshStandardMaterial({
           map: faceTex,
           roughness: 0.45,
           metalness: 0.18,
         })
       );
-      face.position.set(ps.x, 1.98, 0.1);
+      face.position.set(ps.x, 1.85, 0.1);
       honoursGroup.add(face);
     }
     this.scene.add(honoursGroup);
@@ -594,9 +601,17 @@ export class MatchdayWorldEngine {
   }
 
   private async loadWorldProgressive(): Promise<void> {
-    const priorityChars: CharacterKey[] = ['ford', 'rafael', 'andrew'];
-    const secondaryChars: CharacterKey[] = ['steffie', 'maxim', 'kelly', 'homer'];
-    const totalInitial = priorityChars.length + 1; // 3 leaders + football
+    const priorityChars: CharacterKey[] = ['ford', 'rafael', 'andrew', 'orion'];
+    const secondaryChars: CharacterKey[] = [
+      'homer',
+      'kelly',
+      'steffie',
+      'maxim',
+      'hayato',
+      'shirou',
+      'tatsuya',
+    ];
+    const totalInitial = priorityChars.length + 1;
     let loadedInitial = 0;
 
     const emitProgress = (stage: LoadProgressSnapshot['stage'], label: string) => {
@@ -615,7 +630,7 @@ export class MatchdayWorldEngine {
       emitProgress('initial', 'Memuat bola resmi Flash Peak...');
       await this.loadFootballProp();
       loadedInitial += 1;
-      emitProgress('initial', 'Memuat model 3D pimpinan tim (Ford, Rafael, Andrew)...');
+      emitProgress('initial', 'Memuat model 3D utama (Ford, Rafael, Andrew, Orion)...');
 
       for (const key of priorityChars) {
         if (this.disposed) return;
@@ -625,8 +640,7 @@ export class MatchdayWorldEngine {
       }
 
       if (this.disposed) return;
-      // Trigger tunnel reveal glide when opening at Arrival and motion is allowed
-      if (this.activeBeat === 'arrival' && !this.reducedMotion) {
+      if (this.activeBeat === 'tunnel' && !this.reducedMotion) {
         this.camera.position.copy(TUNNEL_START_POSE.position);
         this.controls.target.copy(TUNNEL_START_POSE.target);
         this.camera.lookAt(TUNNEL_START_POSE.target);
@@ -636,14 +650,14 @@ export class MatchdayWorldEngine {
 
       this.callbacks.onInitialReady();
 
-      // Stage 2: Stream remaining 4 characters cleanly in the background
       for (const key of secondaryChars) {
         if (this.disposed) return;
         emitProgress('streaming', `Memuat karakter 3D ${key.toUpperCase()}...`);
         await this.ensureCharacterLoaded(key);
       }
 
-      emitProgress('ready', 'Seluruh 7 karakter 3D Flash Peak siap');
+      this.applyDivisionFormation(this.activeDivision);
+      emitProgress('ready', 'Seluruh 11 karakter 3D Flash Peak siap');
     } catch (err) {
       if (!this.disposed) {
         const msg =
@@ -738,12 +752,13 @@ export class MatchdayWorldEngine {
         basePosition: basePos,
         baseRotationY: spec.lineupRotationY,
       });
+      this.applyDivisionFormation(this.activeDivision);
 
       this.callbacks.onProgress({
-        stage: this.characterRigs.size >= 7 ? 'ready' : 'streaming',
+        stage: this.characterRigs.size >= 11 ? 'ready' : 'streaming',
         loadedCount: this.characterRigs.size,
-        totalInitialCount: 7,
-        percent: Math.round((this.characterRigs.size / 7) * 100),
+        totalInitialCount: 11,
+        percent: Math.round((this.characterRigs.size / 11) * 100),
         currentLabel: `${spec.key.toUpperCase()} siap`,
         loadedCharacters: Array.from(this.characterRigs.keys()),
       });
@@ -753,10 +768,48 @@ export class MatchdayWorldEngine {
     }
   }
 
+  public setActiveDivision(divisionId: Playable3DDivisionId): void {
+    this.activeDivision = divisionId;
+    this.applyDivisionFormation(divisionId);
+  }
+
+  private applyDivisionFormation(divisionId: Playable3DDivisionId): void {
+    const lineup = DIVISION_3D_LINEUPS[divisionId];
+    const slotByKey = new Map(lineup.map((item) => [item.key, item]));
+
+    for (const [key, rig] of this.characterRigs.entries()) {
+      const slot = slotByKey.get(key);
+      if (slot) {
+        rig.group.visible = true;
+        rig.group.position.set(slot.position[0], slot.position[1], slot.position[2]);
+        rig.group.rotation.y = slot.rotationY;
+        rig.basePosition.set(slot.position[0], slot.position[1], slot.position[2]);
+      } else {
+        rig.group.visible = false;
+      }
+    }
+  }
+
+  private getCharacterSlotPose(key: CharacterKey): {
+    position: readonly [number, number, number];
+    rotationY: number;
+  } {
+    const lineup = DIVISION_3D_LINEUPS[this.activeDivision];
+    const slot = lineup.find((item) => item.key === key);
+    if (slot) {
+      return { position: slot.position, rotationY: slot.rotationY };
+    }
+    const fallback = CHARACTER_3D_SPECS[key];
+    return {
+      position: fallback.lineupPosition,
+      rotationY: fallback.lineupRotationY,
+    };
+  }
+
   public skipIntro(): void {
     if (!this.introActive) return;
     this.introActive = false;
-    this.applyBeatCameraImmediate('arrival');
+    this.applyBeatCameraImmediate('tunnel');
   }
 
   public navigateToBeat(beat: ExperienceBeatId): void {
@@ -768,9 +821,8 @@ export class MatchdayWorldEngine {
       this.inspectSpotlight.intensity = 0;
     }
 
-    // Return VFX floor ring to Captain center spot
     if (this.activeRingMesh) {
-      const capPos = CHARACTER_3D_SPECS.ford.lineupPosition;
+      const capPos = DIVISION_3D_LINEUPS[this.activeDivision][0]?.position ?? [0, 0, -0.35];
       this.activeRingMesh.position.set(capPos[0], 0.015, capPos[2]);
     }
 
@@ -785,8 +837,12 @@ export class MatchdayWorldEngine {
     await this.ensureCharacterLoaded(key);
     if (this.disposed) return;
 
-    const spec = CHARACTER_3D_SPECS[key];
-    const [cx, , cz] = spec.lineupPosition;
+    const rig = this.characterRigs.get(key);
+    if (rig) {
+      rig.group.visible = true;
+    }
+    const { position: posTuple, rotationY: angle } = this.getCharacterSlotPose(key);
+    const [cx, , cz] = posTuple;
     const isMobile = this.container.clientWidth < 768;
 
     if (this.activeRingMesh) {
@@ -798,8 +854,6 @@ export class MatchdayWorldEngine {
       this.inspectSpotlight.intensity = 18;
     }
 
-    // Compute camera positioned cleanly in front of the character's facing angle
-    const angle = spec.lineupRotationY;
     const dist = isMobile ? 3.85 : 3.25;
     const camPos = new THREE.Vector3(
       cx + Math.sin(angle) * dist + (isMobile ? 0 : 0.45),
@@ -814,9 +868,10 @@ export class MatchdayWorldEngine {
 
   public setInspectCameraPreset(preset: InspectCameraPreset): void {
     if (!this.inspectedCharacter) return;
-    const spec = CHARACTER_3D_SPECS[this.inspectedCharacter];
-    const [cx, , cz] = spec.lineupPosition;
-    const angle = spec.lineupRotationY;
+    const { position: posTuple, rotationY: angle } = this.getCharacterSlotPose(
+      this.inspectedCharacter
+    );
+    const [cx, , cz] = posTuple;
     const isMobile = this.container.clientWidth < 768;
 
     if (preset === 'closeup') {
@@ -882,7 +937,7 @@ export class MatchdayWorldEngine {
 
     // Pull back slightly on portrait mobile so all 7 characters & monuments remain visible above bottom sheet
     const dir = base.position.clone().sub(base.target);
-    const scale = beat === 'squad' ? 1.28 : beat === 'arrival' ? 1.22 : 1.15;
+    const scale = beat === 'squad' ? 1.28 : beat === 'tunnel' ? 1.22 : 1.15;
     const pos = base.target.clone().add(dir.multiplyScalar(scale));
     pos.y += 0.25;
     const target = base.target.clone();
@@ -937,7 +992,7 @@ export class MatchdayWorldEngine {
     const dx = event.clientX - this.pointerDownPos.x;
     const dy = event.clientY - this.pointerDownPos.y;
     if (Math.hypot(dx, dy) > 8) return;
-    if (this.activeBeat !== 'arrival' && this.activeBeat !== 'squad') return;
+    if (this.activeBeat !== 'tunnel' && this.activeBeat !== 'squad') return;
 
     const hit = this.raycastCharacter(event.clientX, event.clientY);
     if (hit) {
@@ -946,7 +1001,7 @@ export class MatchdayWorldEngine {
   };
 
   private readonly handlePointerMove = (event: PointerEvent): void => {
-    if (this.activeBeat !== 'arrival' && this.activeBeat !== 'squad') {
+    if (this.activeBeat !== 'tunnel' && this.activeBeat !== 'squad') {
       this.renderer.domElement.style.cursor = this.inspectedCharacter ? 'grab' : 'default';
       return;
     }
@@ -965,7 +1020,9 @@ export class MatchdayWorldEngine {
     this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointerNdc, this.camera);
 
-    const groups = Array.from(this.characterRigs.values()).map((r) => r.group);
+    const groups = Array.from(this.characterRigs.values())
+      .filter((r) => r.group.visible)
+      .map((r) => r.group);
     const hits = this.raycaster.intersectObjects(groups, true);
     for (const hit of hits) {
       let cur: THREE.Object3D | null = hit.object;
@@ -1027,7 +1084,7 @@ export class MatchdayWorldEngine {
         this.introElapsed += delta;
         const u = Math.min(1, this.introElapsed / this.introDuration);
         const eased = 1 - Math.pow(1 - u, 3);
-        const endPose = this.getResponsiveBeatPose('arrival');
+        const endPose = this.getResponsiveBeatPose('tunnel');
         this.camera.position.lerpVectors(TUNNEL_START_POSE.position, endPose.position, eased);
         this.controls.target.lerpVectors(TUNNEL_START_POSE.target, endPose.target, eased);
         this.camera.lookAt(this.controls.target);

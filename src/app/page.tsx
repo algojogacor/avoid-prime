@@ -1,55 +1,51 @@
-import { ACHIEVEMENTS } from '@/data/achievements';
-import { MATCH_RECORDS } from '@/data/matches';
-import { ORGANIZATION, TIMELINE_EVENTS } from '@/data/organization';
+import { ACHIEVEMENTS, LATEST_ACHIEVEMENT } from '@/data/achievements';
+import { DIVISIONS } from '@/data/divisions';
 import {
-  computeMatchSummary,
-  computeRosterSummary,
-  getLeadershipTeam,
-  getResolvedRoster,
+  ORGANIZATION_PROFILE,
+  ORGANIZATION_TIMELINE,
+} from '@/data/organization';
+import {
+  getOrganizationHubSummary,
+  getPlayersWithCharacters,
 } from '@/data/selectors';
-import { AboutSection } from '@/components/about/AboutSection';
-import { AchievementsSection } from '@/components/achievements/AchievementsSection';
-import { CommunitySection } from '@/components/community/CommunitySection';
-import { HeroSection } from '@/components/layout/HeroSection';
-import { MatchArchiveSection } from '@/components/matches/MatchArchiveSection';
-import { SquadSection } from '@/components/roster/SquadSection';
-import { StructuredData } from '@/components/seo/StructuredData';
+import { TOURNAMENT_LIVE_STATE, TOURNAMENT_OVERVIEW } from '@/data/tournament';
 import { getSiteUrl } from '@/lib/site-url';
-
-const SITE_URL = getSiteUrl();
+import { HubHeroSection } from '@/components/home/HubHeroSection';
+import { HubQuickNavSection } from '@/components/home/HubQuickNavSection';
+import { OrganizationStorySection } from '@/components/home/OrganizationStorySection';
+import { StructuredData } from '@/components/seo/StructuredData';
 
 export default function HomePage(): React.JSX.Element {
-  const players = getResolvedRoster();
-  const leadership = getLeadershipTeam(players);
-  const rosterSummary = computeRosterSummary(players);
-  const matchSummary = computeMatchSummary(MATCH_RECORDS);
+  const hubStats = getOrganizationHubSummary();
+  const allPlayersWithCharacters = getPlayersWithCharacters();
 
   return (
     <>
       <StructuredData
-        organization={ORGANIZATION}
-        players={players}
+        organization={ORGANIZATION_PROFILE}
+        divisions={DIVISIONS}
+        players={allPlayersWithCharacters}
         achievements={ACHIEVEMENTS}
-        siteUrl={SITE_URL}
+        tournament={TOURNAMENT_OVERVIEW}
+        siteUrl={getSiteUrl()}
       />
-      <HeroSection
-        organization={ORGANIZATION}
-        rosterSummary={rosterSummary}
-        achievementCount={ACHIEVEMENTS.length}
-        matchSummary={matchSummary}
+
+      <HubHeroSection
+        organization={ORGANIZATION_PROFILE}
+        latestAchievement={LATEST_ACHIEVEMENT}
+        tournamentLive={TOURNAMENT_LIVE_STATE}
+        stats={hubStats}
       />
-      <AboutSection
-        organization={ORGANIZATION}
-        leadership={leadership}
-        timeline={TIMELINE_EVENTS}
+
+      <HubQuickNavSection
+        divisions={DIVISIONS}
+        tournament={TOURNAMENT_OVERVIEW}
+        tournamentLive={TOURNAMENT_LIVE_STATE}
       />
-      <SquadSection players={players} summary={rosterSummary} />
-      <AchievementsSection achievements={ACHIEVEMENTS} />
-      <MatchArchiveSection records={MATCH_RECORDS} summary={matchSummary} />
-      <CommunitySection
-        organization={ORGANIZATION}
-        rosterSummary={rosterSummary}
-        leadership={leadership}
+
+      <OrganizationStorySection
+        organization={ORGANIZATION_PROFILE}
+        timeline={ORGANIZATION_TIMELINE}
       />
     </>
   );

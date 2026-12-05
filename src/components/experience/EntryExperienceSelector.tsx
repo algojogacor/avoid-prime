@@ -65,39 +65,39 @@ export function EntryExperienceSelector({
         />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1160px] flex-col justify-between px-4 py-8 sm:px-6 sm:py-10 lg:px-10 lg:py-12">
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1160px] flex-col justify-between px-4 py-5 sm:px-6 sm:py-6 lg:px-10 lg:py-7">
         {/* Top brand identity bar */}
         <header className="flex flex-col items-center text-center">
-          <div className="relative flex h-20 w-20 items-center justify-center sm:h-24 sm:w-24">
+          <div className="relative flex h-14 w-14 items-center justify-center sm:h-16 sm:w-16">
             <Image
               src={ORGANIZATION.logoSrc}
               alt={ORGANIZATION.logoAlt}
-              width={96}
-              height={96}
+              width={64}
+              height={64}
               priority
               className="h-full w-full object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.7)]"
             />
           </div>
-          <p className="mt-4 font-heading text-sm font-semibold tracking-[0.14em] text-accent-ink uppercase">
+          <p className="mt-2.5 font-heading text-xs font-semibold tracking-[0.14em] text-accent-ink uppercase sm:text-sm">
             {ORGANIZATION.parentOrganization} · {ORGANIZATION.waveIdentity} · {ORGANIZATION.game}
           </p>
           <h1
             id="entry-selector-title"
-            className="mt-2 font-display text-3xl font-bold leading-[1.08] tracking-[-0.02em] text-ink-primary sm:text-4xl lg:text-[3.1rem]"
+            className="mt-1.5 font-display text-2xl font-bold leading-[1.08] tracking-[-0.02em] text-ink-primary sm:text-3xl lg:text-[2.5rem]"
           >
-            Pilih Pengalaman AVOID Prime
+            Pilih Pengalaman AVOID CITY HUB
           </h1>
           <p
             id="entry-selector-subtitle"
-            className="mt-3 max-w-[58ch] font-sans text-base leading-relaxed text-ink-secondary"
+            className="mt-2 max-w-[60ch] font-sans text-sm leading-relaxed text-ink-secondary sm:text-base"
           >
-            Masuki profil resmi AVOID Prime sesuai kenyamanan perangkat Anda.
-            Pilihan tersimpan otomatis dan dapat diubah kapan saja melalui navigasi.
+            Masuki portal resmi AVOID CITY — menaungi divisi Prime, Impact, Nova,
+            Turnamen Season 1, dan jalur seleksi Academy sesuai kenyamanan perangkat Anda.
           </p>
         </header>
 
         {/* Two distinct branded experience choices */}
-        <div className="my-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-7">
+        <div className="my-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
           {/* Option 1: Standard Mode */}
           <article className="group relative flex flex-col overflow-hidden border border-border-subtle bg-bg-elevated/95 transition-[border-color,transform] duration-[var(--dur-short)] ease-[var(--ease-out)] hover:border-border-strong">
             <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border-subtle bg-surface-card">
@@ -132,18 +132,18 @@ export function EntryExperienceSelector({
                 </span>
               </div>
               <p className="mt-2.5 font-sans text-sm leading-relaxed text-ink-secondary sm:text-base">
-                Tampilan profil editorial cepat dengan 11 potret karakter 2D resmi,
-                sejarah Second Wave, prestasi turnamen, dan arsip pertandingan lengkap.
+                Portal editorial cepat mencakup 3 divisi aktif (Prime, Impact, Nova),
+                hub Turnamen Season 1, Open Recruitment Academy, dan arsip tanding lengkap.
               </p>
 
               <ul className="mt-5 space-y-2 border-t border-border-subtle pt-4 text-sm text-ink-secondary">
                 <li className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-ink-secondary" />
-                  <span>Pemuatan instan dan hemat data di semua perangkat</span>
+                  <span>Pemuatan instan tanpa mengunduh aset 3D di semua perangkat</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-ink-secondary" />
-                  <span>Filter skuad interaktif, detail pemain, dan arsip 12 laga</span>
+                  <span>Navigasi cepat antar divisi, jadwal &amp; klasemen Turnamen S1</span>
                 </li>
               </ul>
 
@@ -213,7 +213,7 @@ export function EntryExperienceSelector({
                   Interaktif 3D
                 </span>
                 <span className="border border-border-accent/60 bg-bg-canvas/90 px-2.5 py-1 font-heading text-xs font-semibold tracking-[0.04em] text-accent-ink">
-                  7 Model Asli Flash Peak
+                  11 Model Asli Flash Peak
                 </span>
               </div>
             </div>
@@ -228,18 +228,19 @@ export function EntryExperienceSelector({
                 </span>
               </div>
               <p className="mt-2.5 font-sans text-sm leading-relaxed text-ink-secondary sm:text-base">
-                Masuki dunia 3D interaktif AVOID Prime dengan 7 karakter asli Flash
-                Peak beranimasi, inspeksi pemain 360°, ruang prestasi, dan audio opsional.
+                Masuki dunia stadion 3D AVOID CITY: ganti lineup lintas divisi
+                (Prime, Impact, Nova), inspeksi 11 model asli Flash Peak 360°,
+                lemari trofi back-to-back, dan soundtrack opsional.
               </p>
 
               <ul className="mt-5 space-y-2 border-t border-border-subtle pt-4 text-sm text-ink-secondary">
                 <li className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-accent-primary" />
-                  <span>7 rig 3D karakter asli + animasi idle &amp; bola resmi Flash Peak</span>
+                  <span>11 rig 3D karakter asli Flash Peak + switcher divisi interaktif</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-accent-primary" />
-                  <span>Kamera sinematik antar-zona, inspeksi 360°, dan soundtrack opt-in</span>
+                  <span>Kamera sinematik antar-zona, inspeksi 360°, &amp; shortcut ke portal</span>
                 </li>
               </ul>
 
@@ -291,8 +292,8 @@ export function EntryExperienceSelector({
         {/* Footer metadata line */}
         <footer className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-border-subtle pt-5 text-center font-sans text-xs text-ink-muted">
           <span>Berdiri {ORGANIZATION.establishedDisplay}</span>
-          <span>11 Anggota · 7 Karakter Flash Peak</span>
-          <span>Data roster &amp; rekor laga identik pada kedua mode</span>
+          <span>3 Divisi Aktif · 26 Anggota · 11 Karakter Flash Peak</span>
+          <span>Turnamen S1 Rp 300.000 · Data identik pada kedua mode</span>
         </footer>
       </div>
     </div>

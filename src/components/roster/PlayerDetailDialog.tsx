@@ -58,14 +58,16 @@ function DialogBody({ player, headingId, onClose }: DialogBodyProps) {
   }
 
   const leadershipLabel = formatLeadershipLabel(player.leadershipRole);
-  const tierLabel = formatSquadTierLabel(player.squadTier);
+  const tierLabel = formatSquadTierLabel(player.squadTier, player.divisionId);
   const isCaptain = player.leadershipRole === 'captain';
+  const divisionBadge = `AVOID ${player.divisionId.toUpperCase()}`;
 
   return (
     <div className="relative rounded-[var(--radius-md)] border border-border-strong bg-surface-card p-5 text-ink-primary sm:p-7">
       <div className="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge variant="neutral">{divisionBadge}</StatusBadge>
             <StatusBadge variant="neutral">{tierLabel}</StatusBadge>
             {leadershipLabel ? (
               <StatusBadge variant={isCaptain ? 'accent' : 'neutral'}>
@@ -198,7 +200,10 @@ function DialogBody({ player, headingId, onClose }: DialogBodyProps) {
                 Karakter Flash Peak
               </dt>
               <dd className="font-semibold text-ink-primary">
-                {player.character.name}
+                {player.character.name}{' '}
+                <span className="text-xs font-normal text-ink-muted">
+                  ({player.characterStatus === 'confirmed' ? 'Terkonfirmasi' : 'Perwakilan Role'})
+                </span>
               </dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">

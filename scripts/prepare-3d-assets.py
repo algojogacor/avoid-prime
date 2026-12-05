@@ -33,7 +33,7 @@ OUT_BGS: Final[Path] = PUBLIC_DIR / "assets" / "backgrounds"
 OUT_AUDIO: Final[Path] = PUBLIC_DIR / "assets" / "audio"
 AUDIT_OUT: Final[Path] = PROJECT_ROOT / "docs" / "full-experience" / "asset-export-manifest.json"
 
-# 7 mapped AVOID Prime roster characters
+# 11 active Flash Peak roster characters across AVOID Prime, Impact, Nova & Academy
 CHARACTER_SPECS: Final[tuple[dict[str, Any], ...]] = (
     {"key": "rafael", "id": "1007", "name": "Rafael", "idle_clip": "MAX_PRV_008_MAL_Rafael_idle"},
     {"key": "steffie", "id": "1012", "name": "Steffie", "idle_clip": "MAX_PRV_001_MAL_Steffie_idle"},
@@ -42,6 +42,10 @@ CHARACTER_SPECS: Final[tuple[dict[str, Any], ...]] = (
     {"key": "kelly", "id": "1004", "name": "Kelly", "idle_clip": "MAX_PRV_001_MAL_Kelly_idle"},
     {"key": "homer", "id": "1010", "name": "Homer", "idle_clip": "MAX_PRV_004_MAL_Homer_idle"},
     {"key": "andrew", "id": "1003", "name": "Andrew", "idle_clip": "MAX_PRV_004_MAL_Andrew_idle"},
+    {"key": "orion", "id": "1001", "name": "Orion", "idle_clip": "MAX_PRV_001_MAL_Orion_idle"},
+    {"key": "hayato", "id": "1002", "name": "Hayato", "idle_clip": "MAX_PRV_001_MAL_Hayato_idle"},
+    {"key": "shirou", "id": "1006", "name": "Shirou", "idle_clip": "MAX_PRV_001_MAL_Shirou_idle"},
+    {"key": "tatsuya", "id": "1013", "name": "Tatsuya", "idle_clip": "MAX_PRV_001_MAL_Tasuya_idle"},
 )
 
 # Unity Humanoid 55 body DoFs -> (HumanBoneIndex, axis_index: 0=X(twist), 1=Y(left-right/in-out), 2=Z(front-back/down-up))
@@ -1355,15 +1359,13 @@ def main() -> int:
     yoo_dir = flashpeak_root / "extracted_base" / "assets" / "yoo" / "Default"
     all_bundles = glob.glob(str(yoo_dir / "*.bundle"))
 
-    print("1/4 Loading unified UnityPy environment for 7 characters...")
+    print(f"1/4 Loading unified UnityPy environment for {len(CHARACTER_SPECS)} characters...")
     target_keywords = [
         *(f"playergraphics{c['key']}_" for c in CHARACTER_SPECS),
         *(f"rig_entity_player_{c['key']}_" for c in CHARACTER_SPECS),
         *(f"material_entity_player_{c['key']}_" for c in CHARACTER_SPECS),
         *(f"texture_entity_player_{c['key']}_" for c in CHARACTER_SPECS),
-        "material_entity_player_hayato_",
         "material_common_",
-        "texture_entity_player_hayato_",
         "texture_entity_common_",
     ]
     load_list = [b for b in all_bundles if any(k in os.path.basename(b).lower() for k in target_keywords)]

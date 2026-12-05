@@ -22,6 +22,8 @@ import type {
 export interface SquadExplorerProps {
   readonly players: readonly PlayerWithCharacter[];
   readonly summary: RosterSummary;
+  readonly mainHeading?: string;
+  readonly subHeading?: string;
 }
 
 type TierFilter = 'all' | SquadTier;
@@ -48,7 +50,7 @@ function DossierCard({
   constrainTopRowPortrait = false,
 }: DossierCardProps) {
   const leadershipLabel = formatLeadershipLabel(player.leadershipRole);
-  const tierLabel = formatSquadTierLabel(player.squadTier);
+  const tierLabel = formatSquadTierLabel(player.squadTier, player.divisionId);
   const isCaptain = player.leadershipRole === 'captain';
   const isViceCaptain = player.leadershipRole === 'vice_captain';
 
@@ -277,7 +279,12 @@ function DossierCard({
   );
 }
 
-export function SquadExplorer({ players, summary }: SquadExplorerProps) {
+export function SquadExplorer({
+  players,
+  summary,
+  mainHeading = 'Skuad Inti · Lima Utama',
+  subHeading = 'Rotasi & Pendalaman Skuad',
+}: SquadExplorerProps) {
   const [tier, setTier] = useState<TierFilter>('all');
   const [role, setRole] = useState<RoleFilter>('all');
   const [selectedPlayer, setSelectedPlayer] =
@@ -348,8 +355,8 @@ export function SquadExplorer({ players, summary }: SquadExplorerProps) {
     readonly label: string;
   }[] = [
     { value: 'all', label: `Semua (${summary.totalPlayers})` },
-    { value: 'main', label: `Main Squad (${summary.mainCount})` },
-    { value: 'substitute', label: `Substitute Squad (${summary.substituteCount})` },
+    { value: 'main', label: `Inti / Utama (${summary.mainCount})` },
+    { value: 'substitute', label: `Rotasi / Sub (${summary.substituteCount})` },
   ];
 
   const filterButtonClass = (isActive: boolean) =>
@@ -436,7 +443,7 @@ export function SquadExplorer({ players, summary }: SquadExplorerProps) {
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-heading text-[clamp(1.25rem,1.2vw+0.9rem,1.625rem)] font-bold leading-[1.2] tracking-[0.01em] text-ink-primary">
-                  Main Squad · Lima Utama
+                  {mainHeading}
                 </h3>
                 <span className="text-sm font-medium tabular-nums text-ink-muted">
                   {mainPlayers.length} Pemain Inti
@@ -449,47 +456,63 @@ export function SquadExplorer({ players, summary }: SquadExplorerProps) {
                     key={player.id}
                     player={player}
                     layout="mobile-compact"
-                    tighterPortraitCrop={player.id === 'biapis'}
+                    tighterPortraitCrop={player.characterKey === 'orion' || player.characterKey === 'homer'}
                     onSelect={handleOpenPlayer}
                   />
                 ))}
               </div>
 
               <div className="mt-4 hidden md:block">
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
-                  {captainPlayer ? (
-                    <div className="min-w-0 md:col-span-1 lg:col-span-7">
-                      <DossierCard
-                        player={captainPlayer}
-                        layout="captain-wide"
-                        showTierBadge={false}
-                        onSelect={handleOpenPlayer}
-                      />
-                    </div>
-                  ) : null}
+                {captainPlayer || mainViceCaptain ? (
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
+                    {captainPlayer ? (
+                      <div
+                        className={cn(
+                          'min-w-0',
+                          mainViceCaptain
+                            ? 'md:col-span-1 lg:col-span-7'
+                            : 'md:col-span-2 lg:col-span-12'
+                        )}
+                      >
+                        <DossierCard
+                          player={captainPlayer}
+                          layout="captain-wide"
+                          showTierBadge={false}
+                          onSelect={handleOpenPlayer}
+                        />
+                      </div>
+                    ) : null}
 
-                  {mainViceCaptain ? (
-                    <div className="min-w-0 md:col-span-1 lg:col-span-5">
-                      <DossierCard
-                        player={mainViceCaptain}
-                        layout="portrait"
-                        showTierBadge={false}
-                        constrainTopRowPortrait
-                        onSelect={handleOpenPlayer}
-                      />
-                    </div>
-                  ) : null}
-                </div>
+                    {mainViceCaptain ? (
+                      <div className="min-w-0 md:col-span-1 lg:col-span-5">
+                        <DossierCard
+                          player={mainViceCaptain}
+                          layout="portrait"
+                          showTierBadge={false}
+                          constrainTopRowPortrait
+                          onSelect={handleOpenPlayer}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {coreStarters.length > 0 ? (
-                  <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+                  <div
+                    className={cn(
+                      'mt-5 grid grid-cols-1 gap-5',
+                      coreStarters.length === 4
+                        ? 'md:grid-cols-2 lg:grid-cols-4'
+                        : 'md:grid-cols-3'
+                    )}
+                  >
                     {coreStarters.map((player) => (
                       <DossierCard
                         key={player.id}
                         player={player}
                         layout="portrait"
                         showTierBadge={false}
-                        tighterPortraitCrop={player.id === 'biapis'}
+                        tighterPortraitCrop={player.characterKey === 'orion' || player.characterKey === 'homer'}
                         onSelect={handleOpenPlayer}
                       />
                     ))}
@@ -498,42 +521,46 @@ export function SquadExplorer({ players, summary }: SquadExplorerProps) {
               </div>
             </div>
 
-            <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-heading text-[clamp(1.25rem,1.2vw+0.9rem,1.625rem)] font-bold leading-[1.2] tracking-[0.01em] text-ink-primary">
-                  Substitute Squad · Rotasi Aktif
-                </h3>
-                <span className="text-sm font-medium tabular-nums text-ink-muted">
-                  {subPlayers.length} Pemain Rotasi
-                </span>
-              </div>
+            {subPlayers.length > 0 ? (
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-heading text-[clamp(1.25rem,1.2vw+0.9rem,1.625rem)] font-bold leading-[1.2] tracking-[0.01em] text-ink-primary">
+                    {subHeading}
+                  </h3>
+                  <span className="text-sm font-medium tabular-nums text-ink-muted">
+                    {subPlayers.length} Pemain
+                  </span>
+                </div>
 
-              <div className="mt-4 grid grid-cols-1 items-start gap-5 md:grid-cols-12">
-                {subViceCaptain ? (
-                  <>
-                    <div className="min-w-0 md:hidden">
-                      <DossierCard
-                        player={subViceCaptain}
-                        layout="mobile-compact"
-                        onSelect={handleOpenPlayer}
-                      />
-                    </div>
-                    <div className="hidden min-w-0 md:col-span-5 md:block lg:col-span-4">
-                      <DossierCard
-                        player={subViceCaptain}
-                        layout="portrait"
-                        showTierBadge={false}
-                        onSelect={handleOpenPlayer}
-                      />
-                    </div>
-                  </>
-                ) : null}
+                <div className="mt-4 grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+                  {subViceCaptain ? (
+                    <>
+                      <div className="min-w-0 md:hidden">
+                        <DossierCard
+                          player={subViceCaptain}
+                          layout="mobile-compact"
+                          onSelect={handleOpenPlayer}
+                        />
+                      </div>
+                      <div className="hidden min-w-0 md:col-span-5 md:block lg:col-span-4">
+                        <DossierCard
+                          player={subViceCaptain}
+                          layout="portrait"
+                          showTierBadge={false}
+                          onSelect={handleOpenPlayer}
+                        />
+                      </div>
+                    </>
+                  ) : null}
 
-                {dugoutRotation.length > 0 ? (
-                  <ul
-                    role="list"
-                    className="min-w-0 divide-y divide-border-subtle rounded-[var(--radius-sm)] border border-border-subtle bg-surface-card md:col-span-7 lg:col-span-8"
-                  >
+                  {dugoutRotation.length > 0 ? (
+                    <ul
+                      role="list"
+                      className={cn(
+                        'min-w-0 divide-y divide-border-subtle rounded-[var(--radius-sm)] border border-border-subtle bg-surface-card',
+                        subViceCaptain ? 'md:col-span-7 lg:col-span-8' : 'md:col-span-12'
+                      )}
+                    >
                     {dugoutRotation.map((player) => (
                       <li key={player.id} className="min-w-0">
                         <button
@@ -597,8 +624,9 @@ export function SquadExplorer({ players, summary }: SquadExplorerProps) {
                     ))}
                   </ul>
                 ) : null}
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         ) : filteredPlayers.length === 0 ? (
           <div className="rounded-[var(--radius-sm)] border border-dashed border-border-strong bg-surface-card p-8 text-center sm:text-left">

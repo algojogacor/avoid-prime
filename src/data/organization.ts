@@ -1,67 +1,115 @@
-import type { OrganizationProfile, TimelineEvent } from '@/types/organization';
+import type {
+  AudioTrack,
+  OrganizationProfile,
+  TimelineEvent,
+} from '@/types/organization';
 
-export const ORGANIZATION: OrganizationProfile = {
-  name: 'AVOID Prime',
-  parentOrganization: 'Avoid City',
-  waveIdentity: 'Second Wave',
+export const AMBIENT_AUDIO: AudioTrack = {
+  id: 'flash-peak-lobby-theme',
+  title: 'Flash Peak Lobby Theme (Opt-In)',
+  sourceAttribution: 'Audio tema resmi in-game Flash Peak — hanya diputar atas izin pengunjung',
+  srcWebm: '/assets/audio/lobby-theme.mp3',
+  srcMp3: '/assets/audio/lobby-theme.mp3',
+  durationSeconds: 72,
+  optInOnly: true,
+};
+
+export const ORGANIZATION_PROFILE: OrganizationProfile = {
+  name: 'AVOID CITY',
+  parentOrganization: 'AVOID CITY ESPORTS',
+  waveIdentity: 'Ekosistem Resmi Flash Peak Indonesia',
   waveClarification:
-    'Second Wave adalah penanda babak sejarah berdirinya AVOID Prime di bawah Avoid City, bukan penanda tingkatan atau lapis kedua.',
+    'Portal terintegrasi AVOID CITY yang menaungi divisi AVOID Prime (Flagship), AVOID Impact, AVOID Nova, jalur rekrutmen Academy, serta Turnamen Resmi AVOID City Season 1.',
   game: 'Flash Peak',
   establishedIso: '2026-09-28',
   establishedDisplay: '28 September 2026',
   brandMessage: 'Competitive team. Family-driven community.',
-  motto: 'One Team, One Dream.',
-  logoSrc: '/assets/brand/avoid-prime-logo.webp',
-  logoFallbackPng: '/assets/brand/avoid-prime-logo.png',
-  logoAlt: 'Logo resmi AVOID Prime, divisi Flash Peak dari Avoid City',
+  motto: 'We Avoid Limits, We Peak Together.',
+  primeMotto: 'One Team, One Dream.',
+  logoSrc: '/assets/brand/avoid-city-logo.webp',
+  logoFallbackPng: '/assets/brand/avoid-city-logo.png',
+  logoAlt: 'Logo resmi organisasi AVOID CITY',
+  primeLogoSrc: '/assets/brand/avoid-prime-logo.webp',
+  primeLogoFallbackPng: '/assets/brand/avoid-prime-logo.png',
+  tournamentLogoSrc: '/assets/brand/tournament-s1-logo.webp',
   heroBackdropSrc: '/assets/backgrounds/bg-lobby.webp',
-  heroBackdropAlt:
-    'Latar lapangan jalanan Flash Peak sebagai panggung utama profil AVOID Prime',
+  heroBackdropAlt: 'Latar stadion dan lobi kompetitif Flash Peak untuk AVOID CITY Hub',
+  discordUrl: 'https://discord.gg/yTsNuUTvt',
+  academyGroupUrl: 'https://chat.whatsapp.com/DdZ44O942j316RIEeFPP0j',
+  tournamentAdminUrl: 'https://wa.me/6289505630895',
+  roomCardSheetUrl:
+    'https://docs.google.com/spreadsheets/d/1CRmWm8ordEx2MOtQwxG8TeJmx9Dv_5Cn43mGmeJBomA/edit?usp=sharing',
   aboutSummary: [
-    'AVOID Prime resmi berdiri pada 28 September 2026 sebagai divisi dari Avoid City yang berfokus pada kompetisi Flash Peak. Kami membangun skuad ini lewat latihan teratur, pembagian peran yang jelas, dan ruang diskusi terbuka bagi seluruh pemain.',
-    'Identitas Second Wave menandai babak sejarah baru bagi AVOID Prime di bawah naungan Avoid City, bukan penanda tingkatan atau lapis kedua. Pemain Main Squad dan Substitute Squad berlatih dalam standar permainan dan koordinasi tim yang setara.',
+    'AVOID CITY adalah organisasi komunitas dan kompetitif Flash Peak yang berkembang dari kebangkitan AVOID Prime (established 28 September 2026) menjadi ekosistem multi-divisi terstruktur.',
+    'Di bawah filosofi "We Avoid Limits, We Peak Together.", organisasi ini menghubungkan skuad kompetitif (Prime, Impact, Nova), jalur pembinaan Academy setiap Sabtu malam, dan penyelenggaraan turnamen komunitas terbuka.',
   ],
   communityManifesto: [
-    'Di AVOID Prime, target podium turnamen dan rasa kekeluargaan berjalan berdampingan. Sebelas pemain kami berlatih dalam satu ruang diskusi yang terbuka, saling mengoreksi posisi di lapangan, dan menjaga kekompakan saat menang maupun setelah evaluasi kekalahan.',
-    'Kepemimpinan tim yang dipegang kapten dan dua wakil kapten menjaga komunikasi lintas Main Squad dan Substitute Squad tetap terhubung. Setiap rotasi pemain menyiapkan skuad menghadapi jadwal tanding dan turnamen Flash Peak berikutnya.',
+    'Competitive team. Family-driven community.',
+    'Satu ekosistem terstruktur: pembinaan Academy, ekspansi divisi, dan penyelenggaraan turnamen terbuka yang transparan.',
+    'Seluruh data roster, jadwal turnamen, serta rekor arsip ditulis jujur berdasarkan dokumentasi resmi organisasi tanpa klaim fiktif.',
   ],
   channelStatusNote:
-    'Kanal media sosial publik, tautan komunitas eksternal, dan jadwal rekrutmen anggota baru belum dipublikasikan di situs ini. Pembaruan resmi akan dicantumkan di halaman ini setelah kanal terverifikasi tersedia.',
+    'Terhubung ke Discord komunitas, Grup Seleksi Academy, dan kontak resmi panitia Turnamen Season 1.',
   assetAttributionNote:
-    'Aset karakter dan latar lapangan merupakan properti intelektual Flash Peak, digunakan semata-mata sebagai profil tim komunitas non-komersial.',
-  // Ambient audio was declined in art direction to keep the mobile header uncluttered and respect game IP.
-  ambientAudio: null,
+    'Aset karakter 2D, model 3D, dan audio Flash Peak bersumber dari aset resmi game Flash Peak; logo dan poster berasal dari arsip resmi AVOID CITY.',
+  ambientAudio: AMBIENT_AUDIO,
 };
 
-export const TIMELINE_EVENTS: readonly TimelineEvent[] = [
+export const ORGANIZATION = ORGANIZATION_PROFILE;
+
+export const ORGANIZATION_TIMELINE: readonly TimelineEvent[] = [
   {
-    id: 'founding-2026',
+    id: 'prime-second-wave',
     dateIso: '2026-09-28',
     dateDisplay: '28 September 2026',
     isDateVerified: true,
     category: 'founding',
-    title: 'Berdirinya AVOID Prime',
+    divisionId: 'prime',
+    title: 'Kebangkitan AVOID Prime (Second Wave)',
     description:
-      'AVOID Prime resmi dibentuk di bawah Avoid City sebagai divisi Second Wave untuk bersaing di kompetisi Flash Peak.',
-  },
-  {
-    id: 'infinity-s1',
-    dateIso: null,
-    dateDisplay: 'Tanggal belum terdokumentasi',
-    isDateVerified: false,
-    category: 'tournament',
-    title: 'Juara 1 Infinity S1',
-    description:
-      'AVOID Prime meraih peringkat pertama pada turnamen Infinity S1 di Flash Peak. Tanggal pelaksanaan dan skor final belum tercatat pada arsip saat ini.',
+      'Fondasi kompetitif AVOID CITY resmi berdiri di scene Flash Peak dengan semangat "One Team, One Dream."',
   },
   {
     id: 'oneliga-s1',
-    dateIso: null,
-    dateDisplay: 'Tanggal belum terdokumentasi',
-    isDateVerified: false,
+    dateIso: '2026-10-19',
+    dateDisplay: '19 Oktober 2026',
+    isDateVerified: true,
     category: 'tournament',
-    title: 'Juara 2 OneLiga S1',
+    divisionId: 'prime',
+    title: 'Juara 2 — OneLiga Season 1',
     description:
-      'AVOID Prime finis sebagai Runner-Up pada turnamen OneLiga S1 di Flash Peak. Tanggal pelaksanaan dan skor final belum tercatat pada arsip saat ini.',
+      'Podium kompetitif pertama AVOID Prime di turnamen resmi komunitas Flash Peak.',
   },
-] as const;
+  {
+    id: 'infinity-league-s1',
+    dateIso: '2026-11-15',
+    dateDisplay: '15 November 2026',
+    isDateVerified: true,
+    category: 'tournament',
+    divisionId: 'prime',
+    title: 'Juara 1 — Infinity League Season 1',
+    description:
+      'Gelar juara pertama yang mengukuhkan AVOID Prime sebagai kekuatan utama turnamen komunitas.',
+  },
+  {
+    id: 'tournament-s1-open',
+    dateIso: '2026-11-30',
+    dateDisplay: '30 Nov – 15 Des 2026',
+    isDateVerified: true,
+    category: 'organization',
+    title: 'Extended Reg — AVOID CITY Tournament S1',
+    description:
+      'AVOID CITY membuka turnamen komunitas 24 tim berhadiah total Rp 300.000 dengan sistem KO, Mini-Grup, dan Final BO3 Live.',
+  },
+  {
+    id: 'infinity-league-s2',
+    dateIso: '2026-12-04',
+    dateDisplay: '4 Desember 2026',
+    isDateVerified: true,
+    category: 'tournament',
+    divisionId: 'prime',
+    title: 'Back-to-Back Juara 1 — Infinity League Season 2',
+    description:
+      'AVOID Prime menaklukkan Luminous 2-0 (6-3, 5-4) di Grand Final untuk mengamankan gelar back-to-back Infinity League.',
+  },
+];

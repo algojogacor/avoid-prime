@@ -45,8 +45,13 @@ export function ModeSwitchButton({
       type="button"
       data-testid="header-mode-switch"
       onClick={handleClick}
-      title="Masuk ke mode interaktif 3D AVOID Prime"
-      className="chamfer-peak hidden min-h-[38px] cursor-pointer items-center gap-2 bg-accent-primary px-3.5 font-heading text-sm font-bold tracking-[0.05em] text-ink-on-accent uppercase whitespace-nowrap transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-accent-primary-hover active:translate-y-px md:inline-flex"
+      aria-label={state === 'full' ? 'Kembali ke Standard Mode' : 'Masuk ke Mode 3D'}
+      title={
+        state === 'full'
+          ? 'Kembali ke Standard Mode'
+          : 'Masuk ke mode interaktif 3D AVOID CITY Hub'
+      }
+      className="chamfer-peak inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 bg-accent-primary px-2.5 font-heading text-xs font-bold tracking-[0.05em] text-ink-on-accent uppercase whitespace-nowrap transition-[background-color,transform] duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-accent-primary-hover active:translate-y-px sm:px-3.5 sm:text-sm"
     >
       <svg
         width="14"
@@ -67,7 +72,7 @@ export function ModeSwitchButton({
           strokeWidth="1.3"
         />
       </svg>
-      <span>Mode 3D</span>
+      <span>{state === 'full' ? 'Standard' : 'Mode 3D'}</span>
     </button>
   );
 }

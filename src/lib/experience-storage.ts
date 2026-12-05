@@ -128,36 +128,46 @@ export function detectWebGLSupport(): WebGLCapability {
 
 export function sectionIdToBeat(sectionId: string): ExperienceBeatId {
   const clean = sectionId.replace(/^#/, '').trim().toLowerCase();
-  const match = EXPERIENCE_BEATS.find((beat) => beat.sectionId === clean);
-  return match ? match.id : 'arrival';
+  if (clean === '/' || clean === 'home' || clean === 'tunnel') return 'tunnel';
+  if (clean.includes('divisions') || clean === 'squad' || clean === 'about') return 'squad';
+  if (clean === 'achievements' || clean === 'honours') return 'honours';
+  if (clean.includes('tournament') || clean === 'matches' || clean === 'archive') return 'archive';
+  if (clean.includes('academy') || clean.includes('community')) return 'community';
+  return 'tunnel';
+}
+
+export function routeToBeat(pathname: string): ExperienceBeatId {
+  const clean = pathname.trim().toLowerCase();
+  if (clean.startsWith('/divisions')) return 'squad';
+  if (clean.startsWith('/tournament')) return 'archive';
+  if (clean.startsWith('/academy') || clean.startsWith('/community')) return 'community';
+  return 'tunnel';
+}
+
+export function beatToRouteHref(beatId: ExperienceBeatId): string {
+  const match = EXPERIENCE_BEATS.find((beat) => beat.id === beatId);
+  return match ? match.standardSectionHref : '/';
 }
 
 export function beatToSectionId(beatId: ExperienceBeatId): string {
-  const match = EXPERIENCE_BEATS.find((beat) => beat.id === beatId);
-  return match ? match.sectionId : 'home';
+  if (beatId === 'tunnel') return 'home';
+  if (beatId === 'squad') return 'divisions';
+  if (beatId === 'honours') return 'achievements';
+  if (beatId === 'archive') return 'tournament';
+  return 'community';
 }
 
 export function detectVisibleStandardSection(): ExperienceBeatId {
   if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return 'arrival';
+    return 'tunnel';
+  }
+  const pathname = window.location.pathname;
+  if (pathname && pathname !== '/') {
+    return routeToBeat(pathname);
   }
   const hash = window.location.hash;
   if (hash) {
-    const fromHash = sectionIdToBeat(hash);
-    if (fromHash !== 'arrival' || hash === '#home') {
-      return fromHash;
-    }
+    return sectionIdToBeat(hash);
   }
-
-  const probeY = window.scrollY + window.innerHeight * 0.35;
-  let active: ExperienceBeatId = 'arrival';
-  for (const beat of EXPERIENCE_BEATS) {
-    const el = document.getElementById(beat.sectionId);
-    if (!el) continue;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    if (top <= probeY) {
-      active = beat.id;
-    }
-  }
-  return active;
+  return 'tunnel';
 }
